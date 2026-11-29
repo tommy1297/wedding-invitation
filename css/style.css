@@ -5767,6 +5767,15 @@ form button:disabled {
 }
 
 
+/* YOUR WARM WISHES - GOLD DIVIDER */
+#wishesPage #wishes .wish {
+    border-top: 1px solid #D8BD83 !important;
+}
+
+#wishesPage #wishes .wish:last-child {
+    border-bottom: 1px solid #D8BD83 !important;
+}
+
 
 
 
