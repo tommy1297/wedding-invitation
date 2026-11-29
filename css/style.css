@@ -1791,7 +1791,7 @@ form button:disabled {
 
 /* Bride photo */
 #bride.profile-hero {
-  background-image: url("../bride.JPG");
+  background-image: url("../bride.jpg");
   background-position: center 30%;
 }
 
@@ -2739,7 +2739,7 @@ form button:disabled {
 
 /* Bride */
 #content > section#bride.profile-hero {
-  background-image: url("../bride.JPG") !important;
+  background-image: url("../bride.jpg") !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
@@ -2792,7 +2792,7 @@ form button:disabled {
 }
 
 #content > section#bride {
-  background-image: url("../bride.JPG") !important;
+  background-image: url("../bride.jpg") !important;
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
@@ -5475,7 +5475,7 @@ form button:disabled {
 }
 
 #content > section#bride.profile-hero {
-  background-image: url("../bride.JPG") !important;
+  background-image: url("../bride.jpg") !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;
   background-position: center center !important;
