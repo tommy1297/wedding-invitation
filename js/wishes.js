@@ -270,6 +270,7 @@ async function loadWishes() {
       .select(
         "guest_name, attendance, guest_count, message, created_at, updated_at"
       )
+      .neq("message", "—")
       .order("updated_at", { ascending: false });
 
     if (error) {
