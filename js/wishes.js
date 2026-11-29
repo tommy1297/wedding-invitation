@@ -307,9 +307,9 @@ async function loadWishes() {
         `${w.attendance} · ${w.guest_count} tamu`;
 
       // Last updated date
-      const date = document.createElement('small');
+      const date = document.createElement('span');
       date.className = 'wish-date';
-
+      
       const updateDate = w.updated_at || w.created_at;
 
       if (updateDate) {
@@ -331,8 +331,28 @@ async function loadWishes() {
       const message = document.createElement('p');
       message.textContent = w.message || '';
 
-      card.append(title, meta, date, message);
-      box.appendChild(card);
+      // Header: guest name left, last updated right
+const header = document.createElement('div');
+header.className = 'wish-header';
+
+header.style.display = 'flex';
+header.style.justifyContent = 'space-between';
+header.style.alignItems = 'baseline';
+header.style.gap = '10px';
+
+title.style.margin = '0';
+title.style.flex = '1';
+
+date.style.color = '#ffffff';
+date.style.fontStyle = 'italic';
+date.style.fontSize = getComputedStyle(message).fontSize;
+date.style.textAlign = 'right';
+date.style.flexShrink = '0';
+
+header.append(title, date);
+
+card.append(header, meta, message);
+box.appendChild(card);
     });
 
     // Reset pagination after loading
