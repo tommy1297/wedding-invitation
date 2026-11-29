@@ -5576,13 +5576,10 @@ form button:disabled {
 }
 
 
-/* White glow — The Groom */
+/* Subtle black text shadow — The Groom */
 #content #groom .profile-content,
 #content #groom .profile-content * {
-    text-shadow:
-        0 0 2px rgba(255, 255, 255, 0.95),
-        0 0 5px rgba(255, 255, 255, 0.75),
-        0 0 10px rgba(255, 255, 255, 0.45) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
     filter: none !important;
 }
 
