@@ -39,6 +39,56 @@
       config.supabaseUrl,
       config.supabasePublishableKey
     );
+    let invitationCode = "";
+let verifiedGuestName = "";
+
+async function validateInvitation() {
+  const params = new URLSearchParams(window.location.search);
+  invitationCode = params.get("code") || "";
+
+  const status = document.getElementById("status");
+  const form = document.getElementById("wishForm");
+  const nameInput = document.getElementById("name");
+  const coverName = document.getElementById("guest");
+
+  if (form) form.style.display = "none";
+
+  if (!invitationCode) {
+    if (status) status.textContent = "Link undangan tidak valid.";
+    return false;
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "wedding-rsvp",
+    {
+      body: {
+        action: "validate",
+        code: invitationCode
+      }
+    }
+  );
+
+  if (error || !data?.success) {
+    if (status) status.textContent = "Kode undangan tidak valid.";
+    return false;
+  }
+
+  verifiedGuestName = data.guest_name;
+
+  if (nameInput) {
+    nameInput.value = verifiedGuestName;
+  }
+
+  if (coverName) {
+    coverName.textContent = verifiedGuestName;
+  }
+
+  if (form) form.style.display = "";
+
+  if (status) status.textContent = "";
+
+  return true;
+}
   } catch (error) {
     box.textContent = 'ERROR membuat koneksi: ' + error.message;
     return;
@@ -248,9 +298,27 @@ updateGuestCount();
     statusBox.textContent = 'Mengirim ucapan...';
 
     try {
-      const { error } = await db
-        .from('wedding_wishes')
-        .insert(payload);
+      const { data, error } = await db.functions.invoke(
+  "wedding-rsvp",
+  {
+    body: {
+      action: "submit",
+      code: invitationCode,
+      attendance: attendance,
+      guest_count: guest_count,
+      message: messageInput.value.trim()
+    }
+  }
+);
+
+if (error || !data?.success) {
+  status.textContent =
+    data?.error || error?.message || "Gagal menyimpan RSVP.";
+  return;
+}
+
+status.textContent = "RSVP berhasil diperbarui!";
+await loadWishes();
 
       if (error) {
         console.error('INSERT error:', error);
@@ -285,5 +353,5 @@ updateGuestCount();
   // 8. START
   // =====================================
   loadWishes();
-
+  validateInvitation();
 })();
