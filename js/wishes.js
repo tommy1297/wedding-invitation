@@ -307,26 +307,22 @@ async function loadWishes() {
         `${w.attendance} · ${w.guest_count} tamu`;
 
       // Last updated date
-      const date = document.createElement('span');
-      date.className = 'wish-date';
-      
-      const updateDate = w.updated_at || w.created_at;
-
-      if (updateDate) {
-        date.textContent =
-          'Terakhir diperbarui: ' +
-          new Date(updateDate).toLocaleString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Asia/Jakarta'
-          }) + ' WIB';
-      } else {
-        date.textContent = '';
-      }
-
+        const date = document.createElement('span');
+        date.className = 'wish-date';
+        
+        const updateDate = w.updated_at || w.created_at;
+        
+        if (updateDate) {
+          date.textContent =
+            new Date(updateDate).toLocaleString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'Asia/Jakarta'
+            }) + ' WIB';
+        }
       // Guest message
       const message = document.createElement('p');
       message.textContent = w.message || '';
