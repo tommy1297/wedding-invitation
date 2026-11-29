@@ -265,12 +265,9 @@ async function validateInvitation() {
 
     try {
       const { data, error } = await db
-        .from('wedding_wishes')
-        .select(
-          'guest_name, attendance, guest_count, message, created_at'
-        )
-        .order('created_at', { ascending: false })
-        .limit(30);
+      .from("wedding_wishes")
+      .select("guest_name, attendance, guest_count, message, created_at, updated_at")
+      .order("updated_at", { ascending: false });
 
       if (error) {
         console.error('Supabase SELECT error:', error);
