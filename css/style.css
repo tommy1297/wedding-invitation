@@ -5680,8 +5680,23 @@ form button:disabled {
 }
 
 
+/* GOLD DIVIDER — WITH LOVE & GRATITUDE */
+#content #thank-you .eyebrow::before,
+#content #thank-you .eyebrow::after {
+    background-color: #c9a45c !important;
+    border-color: #c9a45c !important;
+}
 
 
+/* CONSISTENT WEDDING NAMES FONT */
+#cover .cover-names .script,
+#content .script,
+#content .profile-first-name,
+#content .profile-full-name,
+#content .thank-you-names {
+    font-family: 'Great Vibes', cursive !important;
+    font-weight: 400 !important;
+}
 
 
 
