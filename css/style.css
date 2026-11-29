@@ -5576,22 +5576,15 @@ form button:disabled {
 }
 
 
-/* Improve text contrast without changing text color */
-#content #groom .profile-overlay {
-    background: linear-gradient(
-        180deg,
-        rgba(0, 0, 0, 0.48) 0%,
-        rgba(0, 0, 0, 0.22) 45%,
-        rgba(0, 0, 0, 0.05) 100%
-    ) !important;
-}
-
-/* Keep original text color, no shadow */
+/* White glow — The Groom */
 #content #groom .profile-content,
 #content #groom .profile-content * {
-    text-shadow: none !important;
+    text-shadow:
+        0 0 2px rgba(255, 255, 255, 0.95),
+        0 0 5px rgba(255, 255, 255, 0.75),
+        0 0 10px rgba(255, 255, 255, 0.45) !important;
+    filter: none !important;
 }
-
 
 
 
