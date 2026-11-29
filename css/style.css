@@ -5650,6 +5650,34 @@ form button:disabled {
   }
 }
 
+/* WEDDING GIFT — REMOVE ACCOUNT BOX */
+#content .account-page .bank {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 12px 10px !important;
+    color: var(--paper) !important;
+}
+
+#content .account-page .bank h3 {
+    color: var(--paper) !important;
+    font-size: 34px;
+    letter-spacing: 2px;
+}
+
+#content .account-page .bank p {
+    color: rgba(246, 241, 233, 0.9) !important;
+}
+
+#content .account-page .bank-grid {
+    gap: 8px;
+}
+
+#content .account-page .bank .button-outline {
+    color: var(--paper) !important;
+    border-color: var(--gold) !important;
+    background: transparent !important;
+}
 
 
 
