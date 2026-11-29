@@ -5707,6 +5707,12 @@ form button:disabled {
 }
 
 
+/* OPENING PAGE — TOMMY & WINI FONT */
+#cover .cover-names .script {
+    font-family: 'Great Vibes', cursive !important;
+    font-weight: 400 !important;
+}
+
 
 
 
