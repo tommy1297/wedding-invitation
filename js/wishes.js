@@ -341,7 +341,7 @@ title.style.flex = '1';
 
 date.style.color = '#ffffff';
 date.style.fontStyle = 'italic';
-date.style.fontSize = getComputedStyle(message).fontSize;
+date.style.fontSize = '11px';
 date.style.fontFamily = getComputedStyle(message).fontFamily;
 date.style.fontWeight = getComputedStyle(message).fontWeight;
 date.style.textAlign = 'right';
