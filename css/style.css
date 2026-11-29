@@ -5576,13 +5576,21 @@ form button:disabled {
 }
 
 
-/* Remove text shadow — The Groom */
+/* Improve text contrast without changing text color */
+#content #groom .profile-overlay {
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.48) 0%,
+        rgba(0, 0, 0, 0.22) 45%,
+        rgba(0, 0, 0, 0.05) 100%
+    ) !important;
+}
+
+/* Keep original text color, no shadow */
 #content #groom .profile-content,
 #content #groom .profile-content * {
     text-shadow: none !important;
-    filter: none !important;
 }
-
 
 
 
