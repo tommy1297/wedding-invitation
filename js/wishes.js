@@ -83,67 +83,77 @@
   wishForm.style.display = 'none';
   submitButton.disabled = true;
 
-  async function validateInvitation() {
-    const params = new URLSearchParams(window.location.search);
+  
+async function validateInvitation() {
+  const params = new URLSearchParams(window.location.search);
 
-    invitationCode = params.get('code') || '';
+  invitationCode = params.get('code') || '';
 
-    if (!/^[a-f0-9]{64}$/i.test(invitationCode)) {
-      statusBox.textContent = 'Link undangan tidak valid.';
-      return false;
-    }
+  const guestStatus = document.getElementById('guestStatus');
 
-    statusBox.textContent = 'Memverifikasi undangan...';
-
-    try {
-      const { data, error } = await db.functions.invoke(
-        'wedding-rsvp',
-        {
-          body: {
-            action: 'validate',
-            code: invitationCode
-          }
-        }
-      );
-
-      if (error) {
-        console.error('Validation error:', error);
-        statusBox.textContent =
-          'Gagal memverifikasi undangan: ' + error.message;
-        return false;
-      }
-
-      if (!data?.success || !data?.guest_name) {
-        statusBox.textContent =
-          data?.error || 'Kode undangan tidak valid.';
-        return false;
-      }
-
-      verifiedGuestName = data.guest_name;
-      invitationVerified = true;
-
-      nameInput.value = verifiedGuestName;
-      nameInput.readOnly = true;
-
-      const coverName = el('guest');
-
-      if (coverName) {
-        coverName.textContent = verifiedGuestName;
-      }
-
-      wishForm.style.display = '';
-      submitButton.disabled = false;
-      statusBox.textContent = '';
-
-      return true;
-
-    } catch (error) {
-      console.error('Validation exception:', error);
-      statusBox.textContent =
-        'Kesalahan validasi: ' + error.message;
-      return false;
-    }
+  if (!invitationCode) {
+    guestStatus.textContent = 'Kode undangan tidak ditemukan.';
+    return false;
   }
+
+  guestStatus.textContent = 'Memverifikasi undangan...';
+
+  try {
+    console.log('Memulai validasi undangan...');
+
+    const { data, error } = await db.functions.invoke(
+      'wedding-rsvp',
+      {
+        body: {
+          action: 'validate',
+          code: invitationCode
+        }
+      }
+    );
+
+    console.log('Validation response:', data);
+    console.log('Validation error:', error);
+
+    if (error) {
+      guestStatus.textContent =
+        'Validasi gagal: ' + error.message;
+      return false;
+    }
+
+    if (!data?.success || !data?.guest_name) {
+      guestStatus.textContent =
+        data?.error || 'Nama tamu tidak ditemukan.';
+      return false;
+    }
+
+    verifiedGuestName = data.guest_name;
+    invitationVerified = true;
+
+    nameInput.value = verifiedGuestName;
+    nameInput.readOnly = true;
+
+    document.getElementById('guest').textContent =
+      verifiedGuestName;
+
+    guestStatus.textContent = '';
+
+    wishForm.style.display = '';
+    submitButton.disabled = false;
+
+    console.log('Nama tamu berhasil ditampilkan:', verifiedGuestName);
+
+    return true;
+
+  } catch (error) {
+    console.error('Validation exception:', error);
+
+    guestStatus.textContent =
+      'Kesalahan: ' + error.message;
+
+    return false;
+  }
+}
+
 
   // =====================================
   // 5. PAGINATION SETTINGS
