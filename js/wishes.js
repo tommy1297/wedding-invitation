@@ -102,7 +102,7 @@ async function validateInvitation() {
     console.log('Memulai validasi undangan...');
 
     const { data, error } = await db.functions.invoke(
-      'wedding-rsvp',
+      'clever-endpoint',
       {
         body: {
           action: 'validate',
@@ -375,7 +375,7 @@ async function validateInvitation() {
 
     try {
       const { data, error } = await db.functions.invoke(
-        'wedding-rsvp',
+        'clever-endpoint',
         {
           body: {
             action: 'submit',
