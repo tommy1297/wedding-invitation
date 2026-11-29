@@ -5699,6 +5699,13 @@ form button:disabled {
 }
 
 
+/* AMPERSAND — HERO PAGE ONLY */
+#content > section.hero.full .inner h2.script small {
+    font-family: 'Great Vibes', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+}
+
 
 
 
