@@ -719,8 +719,7 @@
     (function () {
 
       const params = new URLSearchParams(window.location.search);
-      const guest = (params.get('to') || '').trim();
-
+      
       if (!guest) return;
 
       const guestName = guest.slice(0, 100);
