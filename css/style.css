@@ -5584,6 +5584,72 @@ form button:disabled {
 }
 
 
+/* =========================================
+   STANDALONE WEDDING GIFT PAGE
+========================================= */
+
+#content > section.account-page {
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  color: var(--paper);
+}
+
+.account-page .inner {
+  max-width: 460px;
+}
+
+.account-page .heading {
+  margin: 8px 0 12px;
+  color: var(--paper);
+}
+
+.account-description,
+.account-thankyou {
+  max-width: 390px;
+  margin: 0 auto 18px;
+  color: rgba(246, 241, 233, 0.9);
+  font: 16px/1.55 'Cormorant Garamond', serif;
+}
+
+.account-page .bank-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  width: 100%;
+  max-width: 360px;
+  margin: 20px auto;
+}
+
+.account-page .bank {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px 16px;
+  border: 1px solid rgba(189, 167, 125, 0.8);
+  background: rgba(246, 241, 233, 0.94);
+  color: var(--ink);
+  text-align: center;
+}
+
+.account-page .bank h3 {
+  margin: 10px 0 6px;
+  font: 600 clamp(25px, 6vw, 32px)
+        'Cormorant Garamond', serif;
+  letter-spacing: 1px;
+}
+
+.account-page .bank .button-outline {
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+@media (max-width: 380px) {
+  .account-page .bank {
+    padding: 17px 12px;
+  }
+}
+
 
 
 
