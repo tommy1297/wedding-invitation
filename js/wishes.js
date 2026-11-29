@@ -260,63 +260,93 @@ async function validateInvitation() {
   // =====================================
   // 7. LOAD WISHES
   // =====================================
-  async function loadWishes() {
-    box.textContent = 'Menghubungi database...';
+  
+async function loadWishes() {
+  box.textContent = 'Menghubungi database...';
 
-    try {
-      const { data, error } = await db
+  try {
+    const { data, error } = await db
       .from("wedding_wishes")
-      .select("guest_name, attendance, guest_count, message, created_at, updated_at")
+      .select(
+        "guest_name, attendance, guest_count, message, created_at, updated_at"
+      )
       .order("updated_at", { ascending: false });
 
-      if (error) {
-        console.error('Supabase SELECT error:', error);
+    if (error) {
+      console.error('Supabase SELECT error:', error);
 
-        box.textContent =
-          'DATABASE ERROR: ' + error.message +
-          ' (Code: ' + error.code + ')';
+      box.textContent =
+        'DATABASE ERROR: ' + error.message +
+        ' (Code: ' + error.code + ')';
 
-        return;
-      }
+      return;
+    }
 
-      box.replaceChildren();
+    box.replaceChildren();
 
-      if (!data || data.length === 0) {
-        box.textContent =
-          'Belum ada ucapan. Jadilah yang pertama!';
-
-        currentPage = 0;
-        updatePagination();
-        return;
-      }
-
-      data.forEach(w => {
-        const card = document.createElement('article');
-        card.className = 'wish';
-
-        const title = document.createElement('strong');
-        title.textContent = w.guest_name;
-
-        const meta = document.createElement('small');
-        meta.textContent =
-          `${w.attendance} · ${w.guest_count} tamu`;
-
-        const message = document.createElement('p');
-        message.textContent = w.message;
-
-        card.append(title, meta, message);
-        box.appendChild(card);
-      });
+    if (!data || data.length === 0) {
+      box.textContent =
+        'Belum ada ucapan. Jadilah yang pertama!';
 
       currentPage = 0;
       updatePagination();
-
-    } catch (error) {
-      console.error('Load error:', error);
-      box.textContent =
-        'CONNECTION ERROR: ' + error.message;
+      return;
     }
+
+    data.forEach(w => {
+      const card = document.createElement('article');
+      card.className = 'wish';
+
+      // Guest name
+      const title = document.createElement('strong');
+      title.textContent = w.guest_name || 'Tamu Undangan';
+
+      // Attendance information
+      const meta = document.createElement('small');
+      meta.textContent =
+        `${w.attendance} · ${w.guest_count} tamu`;
+
+      // Last updated date
+      const date = document.createElement('small');
+      date.className = 'wish-date';
+
+      const updateDate = w.updated_at || w.created_at;
+
+      if (updateDate) {
+        date.textContent =
+          'Terakhir diperbarui: ' +
+          new Date(updateDate).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Jakarta'
+          }) + ' WIB';
+      } else {
+        date.textContent = '';
+      }
+
+      // Guest message
+      const message = document.createElement('p');
+      message.textContent = w.message || '';
+
+      card.append(title, meta, date, message);
+      box.appendChild(card);
+    });
+
+    // Reset pagination after loading
+    currentPage = 0;
+    updatePagination();
+
+  } catch (error) {
+    console.error('Load error:', error);
+
+    box.textContent =
+      'CONNECTION ERROR: ' + error.message;
   }
+}
+
 
   // =====================================
   // 8. SUBMIT RSVP - UPDATE ONLY
