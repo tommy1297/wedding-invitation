@@ -714,32 +714,6 @@
 })();
 </script>
 
-  <!-- PERSONALIZED GUEST NAME -->
-  <script>
-    (function () {
-
-      const params = new URLSearchParams(window.location.search);
-      
-      if (!guest) return;
-
-      const guestName = guest.slice(0, 100);
-
-      const coverName = document.getElementById('guest');
-
-      if (coverName) {
-        coverName.textContent = guestName;
-      }
-
-      const rsvpName = document.getElementById('name');
-
-      if (rsvpName) {
-        rsvpName.value = guestName;
-        rsvpName.setAttribute('value', guestName);
-      }
-
-    })();
-  </script>
-
   
 <script>
 /* RSVP ATTENDANCE BUTTONS */
