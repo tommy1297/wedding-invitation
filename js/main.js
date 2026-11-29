@@ -509,7 +509,7 @@ async function copyBankAccount(accountId, showNotification = true) {
     );
 
     if (showNotification) {
-      toast('Nomor rekening disalin');
+      toast('Bank account number copied');
     }
 
   } catch (error) {
