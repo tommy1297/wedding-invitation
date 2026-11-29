@@ -39,56 +39,6 @@
       config.supabaseUrl,
       config.supabasePublishableKey
     );
-    let invitationCode = "";
-let verifiedGuestName = "";
-
-async function validateInvitation() {
-  const params = new URLSearchParams(window.location.search);
-  invitationCode = params.get("code") || "";
-
-  const status = document.getElementById("status");
-  const form = document.getElementById("wishForm");
-  const nameInput = document.getElementById("name");
-  const coverName = document.getElementById("guest");
-
-  if (form) form.style.display = "none";
-
-  if (!invitationCode) {
-    if (status) status.textContent = "Link undangan tidak valid.";
-    return false;
-  }
-
-  const { data, error } = await db.functions.invoke(
-    "wedding-rsvp",
-    {
-      body: {
-        action: "validate",
-        code: invitationCode
-      }
-    }
-  );
-
-  if (error || !data?.success) {
-    if (status) status.textContent = "Kode undangan tidak valid.";
-    return false;
-  }
-
-  verifiedGuestName = data.guest_name;
-
-  if (nameInput) {
-    nameInput.value = verifiedGuestName;
-  }
-
-  if (coverName) {
-    coverName.textContent = verifiedGuestName;
-  }
-
-  if (form) form.style.display = "";
-
-  if (status) status.textContent = "";
-
-  return true;
-}
   } catch (error) {
     box.textContent = 'ERROR membuat koneksi: ' + error.message;
     return;
@@ -123,13 +73,88 @@ async function validateInvitation() {
   }
 
   // =====================================
-  // 4. PAGINATION SETTINGS
+  // 4. INVITATION VALIDATION
+  // =====================================
+  let invitationCode = '';
+  let verifiedGuestName = '';
+  let invitationVerified = false;
+
+  // Hide form until invitation is verified
+  wishForm.style.display = 'none';
+  submitButton.disabled = true;
+
+  async function validateInvitation() {
+    const params = new URLSearchParams(window.location.search);
+
+    invitationCode = params.get('code') || '';
+
+    if (!/^[a-f0-9]{64}$/i.test(invitationCode)) {
+      statusBox.textContent = 'Link undangan tidak valid.';
+      return false;
+    }
+
+    statusBox.textContent = 'Memverifikasi undangan...';
+
+    try {
+      const { data, error } = await db.functions.invoke(
+        'wedding-rsvp',
+        {
+          body: {
+            action: 'validate',
+            code: invitationCode
+          }
+        }
+      );
+
+      if (error) {
+        console.error('Validation error:', error);
+        statusBox.textContent =
+          'Gagal memverifikasi undangan: ' + error.message;
+        return false;
+      }
+
+      if (!data?.success || !data?.guest_name) {
+        statusBox.textContent =
+          data?.error || 'Kode undangan tidak valid.';
+        return false;
+      }
+
+      verifiedGuestName = data.guest_name;
+      invitationVerified = true;
+
+      nameInput.value = verifiedGuestName;
+      nameInput.readOnly = true;
+
+      const coverName = el('guest');
+
+      if (coverName) {
+        coverName.textContent = verifiedGuestName;
+      }
+
+      wishForm.style.display = '';
+      submitButton.disabled = false;
+      statusBox.textContent = '';
+
+      return true;
+
+    } catch (error) {
+      console.error('Validation exception:', error);
+      statusBox.textContent =
+        'Kesalahan validasi: ' + error.message;
+      return false;
+    }
+  }
+
+  // =====================================
+  // 5. PAGINATION SETTINGS
   // =====================================
   const ITEMS_PER_PAGE = 3;
   let currentPage = 0;
 
   function updatePagination() {
-    const items = Array.from(box.querySelectorAll(':scope > .wish'));
+    const items = Array.from(
+      box.querySelectorAll(':scope > .wish')
+    );
 
     const totalPages = Math.max(
       1,
@@ -175,43 +200,55 @@ async function validateInvitation() {
   });
 
   // =====================================
-  // 5. GUEST COUNT
+  // 6. GUEST COUNT
   // =====================================
- 
-const attendanceSelect = document.getElementById("attendance");
-const countSelect = document.getElementById("count");
-const attendanceButtons = document.querySelectorAll(".attendance-button");
+  const attendanceButtons =
+    document.querySelectorAll('.attendance-button');
 
-function updateGuestCount() {
-  const isAttending = attendanceSelect.value === "Hadir";
+  function updateGuestCount() {
+    const isAttending =
+      attendanceInput.value === 'Hadir';
 
-  countSelect.disabled = !isAttending;
+    countInput.disabled = !isAttending;
 
-  if (!isAttending) {
-    // Database saat ini membatasi guest_count minimal 1
-    countSelect.value = "1";
+    if (!isAttending) {
+      countInput.value = '0';
+    } else if (
+      Number(countInput.value) < 1 ||
+      Number(countInput.value) > 4
+    ) {
+      countInput.value = '1';
+    }
   }
-}
 
-attendanceButtons.forEach(button => {
-  button.addEventListener("click", () => {
-    const selectedValue = button.dataset.value;
-
-    attendanceSelect.value = selectedValue;
-
-    attendanceButtons.forEach(btn => {
-      btn.classList.toggle("active", btn === button);
+  function updateAttendanceButtons() {
+    attendanceButtons.forEach(button => {
+      button.classList.toggle(
+        'active',
+        button.dataset.value === attendanceInput.value
+      );
     });
+  }
 
+  attendanceButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      attendanceInput.value = button.dataset.value;
+
+      updateAttendanceButtons();
+      updateGuestCount();
+    });
+  });
+
+  attendanceInput.addEventListener('change', () => {
+    updateAttendanceButtons();
     updateGuestCount();
   });
-});
 
-// Inisialisasi saat halaman dibuka
-updateGuestCount();
+  updateAttendanceButtons();
+  updateGuestCount();
 
   // =====================================
-  // 6. LOAD WISHES
+  // 7. LOAD WISHES
   // =====================================
   async function loadWishes() {
     box.textContent = 'Menghubungi database...';
@@ -219,22 +256,28 @@ updateGuestCount();
     try {
       const { data, error } = await db
         .from('wedding_wishes')
-        .select('guest_name, attendance, guest_count, message, created_at')
+        .select(
+          'guest_name, attendance, guest_count, message, created_at'
+        )
         .order('created_at', { ascending: false })
         .limit(30);
 
       if (error) {
         console.error('Supabase SELECT error:', error);
+
         box.textContent =
           'DATABASE ERROR: ' + error.message +
           ' (Code: ' + error.code + ')';
+
         return;
       }
 
       box.replaceChildren();
 
       if (!data || data.length === 0) {
-        box.textContent = 'Belum ada ucapan. Jadilah yang pertama!';
+        box.textContent =
+          'Belum ada ucapan. Jadilah yang pertama!';
+
         currentPage = 0;
         updatePagination();
         return;
@@ -248,7 +291,8 @@ updateGuestCount();
         title.textContent = w.guest_name;
 
         const meta = document.createElement('small');
-        meta.textContent = `${w.attendance} · ${w.guest_count} tamu`;
+        meta.textContent =
+          `${w.attendance} · ${w.guest_count} tamu`;
 
         const message = document.createElement('p');
         message.textContent = w.message;
@@ -262,87 +306,107 @@ updateGuestCount();
 
     } catch (error) {
       console.error('Load error:', error);
-      box.textContent = 'CONNECTION ERROR: ' + error.message;
+      box.textContent =
+        'CONNECTION ERROR: ' + error.message;
     }
   }
 
   // =====================================
-  // 7. SUBMIT RSVP
+  // 8. SUBMIT RSVP - UPDATE ONLY
   // =====================================
   wishForm.addEventListener('submit', async event => {
     event.preventDefault();
 
-    const attendance = attendanceInput.value;
-    const guest_count = attendance === 'Tidak hadir'
-      ? 0
-      : Number(countInput.value);
-
-    const payload = {
-      guest_name: nameInput.value.trim(),
-      attendance,
-      guest_count,
-      message: messageInput.value.trim()
-    };
-
-    if (!payload.guest_name || !payload.message) {
-      statusBox.textContent = 'Nama dan ucapan wajib diisi.';
+    if (!invitationVerified || !invitationCode) {
+      statusBox.textContent =
+        'Undangan belum berhasil diverifikasi.';
       return;
     }
 
-    if (attendance === 'Hadir' && (guest_count < 1 || guest_count > 4)) {
-      statusBox.textContent = 'Jumlah tamu harus 1 sampai 4.';
+    const attendance = attendanceInput.value;
+
+    const guest_count =
+      attendance === 'Tidak hadir'
+        ? 0
+        : Number(countInput.value);
+
+    const message = messageInput.value.trim();
+
+    if (!message) {
+      statusBox.textContent = 'Ucapan wajib diisi.';
+      return;
+    }
+
+    if (message.length > 500) {
+      statusBox.textContent =
+        'Ucapan maksimal 500 karakter.';
+      return;
+    }
+
+    if (!['Hadir', 'Tidak hadir'].includes(attendance)) {
+      statusBox.textContent =
+        'Silakan pilih kehadiran.';
+      return;
+    }
+
+    if (
+      attendance === 'Hadir' &&
+      (!Number.isInteger(guest_count) ||
+       guest_count < 1 ||
+       guest_count > 4)
+    ) {
+      statusBox.textContent =
+        'Jumlah tamu harus 1 sampai 4.';
       return;
     }
 
     submitButton.disabled = true;
-    statusBox.textContent = 'Mengirim ucapan...';
+    statusBox.textContent = 'Menyimpan RSVP...';
 
     try {
       const { data, error } = await db.functions.invoke(
-  "wedding-rsvp",
-  {
-    body: {
-      action: "submit",
-      code: invitationCode,
-      attendance: attendance,
-      guest_count: guest_count,
-      message: messageInput.value.trim()
-    }
-  }
-);
-
-if (error || !data?.success) {
-  status.textContent =
-    data?.error || error?.message || "Gagal menyimpan RSVP.";
-  return;
-}
-
-status.textContent = "RSVP berhasil diperbarui!";
-await loadWishes();
+        'wedding-rsvp',
+        {
+          body: {
+            action: 'submit',
+            code: invitationCode,
+            attendance: attendance,
+            guest_count: guest_count,
+            message: message
+          }
+        }
+      );
 
       if (error) {
-        console.error('INSERT error:', error);
+        console.error('Submit error:', error);
+
         statusBox.textContent =
-          'Gagal mengirim: ' + error.message;
+          'Gagal menyimpan RSVP: ' + error.message;
+
         return;
       }
 
-      statusBox.textContent = 'Terima kasih, ucapan berhasil dikirim!';
+      if (!data?.success) {
+        statusBox.textContent =
+          data?.error || 'Gagal menyimpan RSVP.';
 
-      wishForm.reset();
+        return;
+      }
 
-      const guest = (
-        new URLSearchParams(window.location.search).get('to') || ''
-      ).trim();
+      statusBox.textContent =
+        'Terima kasih! RSVP berhasil diperbarui.';
 
-      if (guest) nameInput.value = guest.slice(0, 100);
+      // Preserve registered guest identity
+      nameInput.value = verifiedGuestName;
 
-      updateGuestCount();
+      // Refresh wishes
       await loadWishes();
 
     } catch (error) {
-      console.error('Submit error:', error);
-      statusBox.textContent = 'Kesalahan: ' + error.message;
+      console.error('Submit exception:', error);
+
+      statusBox.textContent =
+        'Kesalahan: ' + error.message;
 
     } finally {
       submitButton.disabled = false;
@@ -350,8 +414,9 @@ await loadWishes();
   });
 
   // =====================================
-  // 8. START
+  // 9. START
   // =====================================
   loadWishes();
   validateInvitation();
+
 })();
