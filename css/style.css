@@ -5716,6 +5716,14 @@ form button:disabled {
 }
 
 
+/* OPEN INVITATION PAGE — TOMMY & WINI */
+#cover .cover-scene .cover-top h1,
+#cover .cover-scene .cover-top h1 span {
+    font-family: 'Great Vibes', cursive !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+}
+
 
 
 
