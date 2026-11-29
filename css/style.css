@@ -5490,6 +5490,69 @@ form button:disabled {
 
 
 
+/* =========================================
+   GROOM & BRIDE — COMPACT TOP ALIGNMENT
+========================================= */
+
+#content > section#groom.profile-hero,
+#content > section#bride.profile-hero {
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+}
+
+/* Posisi seluruh tulisan */
+#content > section.profile-hero .profile-content {
+    width: 100%;
+    max-width: 640px;
+    padding: 0 28px !important;
+    margin-top: 16vh !important;
+    margin-bottom: 0 !important;
+    text-align: left;
+}
+
+/* THE GROOM / THE BRIDE */
+#content .profile-eyebrow {
+    margin-top: 0 !important;
+    margin-bottom: 6px !important;
+    line-height: 1.2 !important;
+}
+
+/* Tommy / Wini */
+#content .profile-first-name {
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+    line-height: 1.05 !important;
+}
+
+/* Nama lengkap */
+#content .profile-full-name {
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+    line-height: 1.15 !important;
+}
+
+/* Informasi keluarga */
+#content .profile-family {
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
+    line-height: 1.4 !important;
+}
+
+/* Instagram */
+#content .profile-instagram {
+    margin-top: 4px !important;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    #content > section.profile-hero .profile-content {
+        padding: 0 24px !important;
+        margin-top: 14vh !important;
+    }
+}
+
+
+
 
 
 
