@@ -431,7 +431,7 @@ async function loadWishes() {
       }
 
       statusBox.textContent =
-        'Terima kasih! RSVP berhasil diperbarui.';
+        'Thank you! RSVP has been submitted.';
 
       // Preserve registered guest identity
       nameInput.value = verifiedGuestName;
