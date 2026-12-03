@@ -608,7 +608,19 @@ let isChangingPhoto = false;
 
 // Buat indikator nomor foto otomatis
 let photoCounter = document.getElementById('photoCounter');
+// Petunjuk swipe kiri dan kanan
+if (lightbox && !lightbox.querySelector('.swipe-hint')) {
+  const leftHint = document.createElement('div');
+  leftHint.className = 'swipe-hint left';
+  leftHint.textContent = '‹';
 
+  const rightHint = document.createElement('div');
+  rightHint.className = 'swipe-hint right';
+  rightHint.textContent = '›';
+
+  lightbox.appendChild(leftHint);
+  lightbox.appendChild(rightHint);
+}
 if (lightbox && !photoCounter) {
   photoCounter = document.createElement('div');
   photoCounter.id = 'photoCounter';
