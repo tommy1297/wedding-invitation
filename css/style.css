@@ -5984,6 +5984,67 @@ form button:disabled {
   }
 }
 
+/* =========================================
+   MOMENTS IN TIME - OPPOSITE AUTO MARQUEE
+========================================= */
+
+#gallery .gallery-row {
+  overflow: hidden !important;
+  scroll-behavior: auto !important;
+  touch-action: pan-y;
+}
+
+#gallery .gallery-track {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: max-content !important;
+  min-width: max-content !important;
+
+  will-change: transform;
+
+  animation-duration: var(--gallery-duration, 120s) !important;
+  animation-timing-function: linear !important;
+  animation-iteration-count: infinite !important;
+  animation-fill-mode: both !important;
+}
+
+/* Baris pertama bergerak ke kanan */
+@keyframes galleryMoveRight {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Baris kedua bergerak ke kiri */
+@keyframes galleryMoveLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Berhenti sementara saat disentuh, fokus, atau lightbox terbuka */
+#gallery .gallery-row.is-paused .gallery-track,
+#gallery .gallery-row:hover .gallery-track,
+#gallery .gallery-row:focus-within .gallery-track {
+  animation-play-state: paused !important;
+}
+
+/* Hormati pengaturan perangkat yang mengurangi animasi */
+@media (prefers-reduced-motion: reduce) {
+  #gallery .gallery-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
 
 
 
