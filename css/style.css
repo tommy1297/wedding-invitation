@@ -6172,6 +6172,49 @@ form button:disabled {
 
 
 
+/* =================================
+   FINAL GALLERY MARQUEE
+================================= */
+
+#gallery .gallery {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+#gallery .gallery-row {
+  display: block !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  direction: ltr !important;
+  scroll-behavior: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  scrollbar-width: none !important;
+}
+
+#gallery .gallery-row::-webkit-scrollbar {
+  display: none !important;
+}
+
+#gallery .gallery-track {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  gap: 10px !important;
+
+  animation: none !important;
+  transform: none !important;
+}
+
+#gallery .gallery-track button {
+  flex: 0 0 auto !important;
+}
+
 
 
 
