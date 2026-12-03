@@ -950,12 +950,67 @@ document.addEventListener("DOMContentLoaded", function () {
     let lastTime = 0;
     let started = false;
 
+    
     function prepare() {
-      // Tunggu sampai bagian galeri benar-benar terlihat.
+      // Tunggu sampai area galeri terlihat.
       if (states.some(state => state.row.clientWidth === 0)) {
         requestAnimationFrame(prepare);
         return;
       }
+    
+      // Tunggu foto asli dan duplikat selesai dimuat.
+      const images = states.flatMap(state =>
+        Array.from(state.track.querySelectorAll('img'))
+      );
+    
+      const pendingImages = images.filter(img => !img.complete);
+    
+      if (pendingImages.length > 0) {
+        Promise.all(
+          pendingImages.map(img => new Promise(resolve => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+          }))
+        ).then(() => {
+          requestAnimationFrame(prepare);
+        });
+    
+        return;
+      }
+    
+      // Hitung jarak satu putaran berdasarkan posisi clone pertama.
+      states.forEach(state => {
+        const original = state.track.children[0];
+        const clone = state.track.children[
+          state.track.children.length / 2
+        ];
+    
+        if (!original || !clone) return;
+    
+        state.cycle = clone.offsetLeft - original.offsetLeft;
+    
+        if (state.cycle <= 0) {
+          state.cycle = state.track.scrollWidth / 2;
+        }
+      });
+    
+      // BARIS ATAS: mulai dari tengah, lalu bergerak ke kanan.
+      const top = states[0];
+      const topMax = top.row.scrollWidth - top.row.clientWidth;
+    
+      top.row.scrollLeft = Math.min(
+        Math.max(1, top.cycle - 2),
+        topMax
+      );
+    
+      // BARIS BAWAH: mulai dari awal, lalu bergerak ke kiri.
+      states[1].row.scrollLeft = 0;
+    
+      started = true;
+      lastTime = 0;
+      requestAnimationFrame(animate);
+    }
+
 
       states.forEach(state => {
         const firstOriginal = state.track.children[0];
