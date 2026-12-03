@@ -804,5 +804,73 @@ document.addEventListener('keydown', event => {
 });
 
 
+/* =====================================
+   PRELOAD ALL PRE-WEDDING PHOTOS
+===================================== */
+
+(function preloadPreWeddingPhotos() {
+  const photoSources = [
+  'prewed-1.webp',
+  'prewed-2.webp',
+  'prewed-3.webp',
+  'prewed-4.webp',
+  'prewed-5.webp',
+  'prewed-6.webp',
+  'prewed-7.webp',
+  'prewed-8.webp',
+  'prewed-9.webp',
+  'prewed-10.webp',
+  'prewed-11.webp',
+  'prewed-12.webp',
+  'prewed-13.webp',
+  'prewed-14.webp',
+  'prewed-15.webp',
+  'prewed-16.webp',
+  'prewed-17.webp',
+  'prewed-18.webp',
+  'prewed-19.webp',
+  'prewed-20.webp',
+  'prewed-21.webp',
+  'prewed-22.webp',
+  'prewed-23.webp',
+  'prewed-24.webp',
+  'prewed-25.webp',
+  'prewed-26.webp',
+  'prewed-27.webp',
+  'prewed-28.webp',
+  'prewed-29.webp',
+  'prewed-30.webp',
+  'prewed-31.webp',
+  'prewed-32.webp',
+  'prewed-33.webp',
+  'prewed-34.webp',
+  'prewed-35.webp',
+  'prewed-36.webp',
+  'prewed-37.webp',
+  'prewed-38.webp'
+];
+
+  photoSources.forEach(src => {
+    const img = new Image();
+    img.src = src;
+  });
+
+})();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
