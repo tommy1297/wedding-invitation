@@ -589,68 +589,185 @@ if (musicButton && audio) {
 
 
 /* =====================================
-   11. FULLSCREEN PHOTO GALLERY
+   11. PHOTO GALLERY - SMOOTH SWIPE
 ===================================== */
 
 const lightbox = el('lightbox');
 const fullPhoto = el('fullPhoto');
 const closePhoto = el('closePhoto');
 
-function openPhoto(image) {
-  if (!image || !lightbox || !fullPhoto) return;
+const galleryImages = Array.from(
+  document.querySelectorAll('.gallery button img')
+);
 
-  fullPhoto.src = image.src;
-  fullPhoto.alt = image.alt || 'Foto galeri';
+let currentPhotoIndex = 0;
+let swipeStartX = 0;
+let swipeStartY = 0;
+let isSwiping = false;
+let isChangingPhoto = false;
+
+// Buat indikator nomor foto otomatis
+let photoCounter = document.getElementById('photoCounter');
+
+if (lightbox && !photoCounter) {
+  photoCounter = document.createElement('div');
+  photoCounter.id = 'photoCounter';
+  photoCounter.className = 'photo-counter';
+  photoCounter.setAttribute('aria-live', 'polite');
+  lightbox.appendChild(photoCounter);
+}
+
+// Siapkan foto berikutnya dan sebelumnya
+function preloadPhoto(index) {
+  if (!galleryImages.length) return;
+
+  const safeIndex =
+    (index + galleryImages.length) % galleryImages.length;
+
+  const image = new Image();
+  image.src = galleryImages[safeIndex].currentSrc ||
+              galleryImages[safeIndex].src;
+}
+
+function updatePhotoCounter() {
+  if (!photoCounter) return;
+
+  photoCounter.textContent =
+    `${currentPhotoIndex + 1} / ${galleryImages.length}`;
+}
+
+// Tampilkan foto berdasarkan index
+function showPhoto(index, direction = 0) {
+  if (!fullPhoto || !lightbox || !galleryImages.length) return;
+  if (isChangingPhoto) return;
+
+  currentPhotoIndex =
+    (index + galleryImages.length) % galleryImages.length;
+
+  const selectedImage = galleryImages[currentPhotoIndex];
+
+  const newSrc = selectedImage.currentSrc || selectedImage.src;
+
+  if (fullPhoto.src === newSrc) {
+    updatePhotoCounter();
+    return;
+  }
+
+  isChangingPhoto = true;
+
+  fullPhoto.classList.remove('photo-next', 'photo-prev');
+  fullPhoto.classList.add('photo-changing');
+
+  setTimeout(() => {
+    fullPhoto.src = newSrc;
+    fullPhoto.alt = selectedImage.alt || 'Foto galeri';
+
+    fullPhoto.classList.remove('photo-changing');
+
+    if (direction > 0) {
+      fullPhoto.classList.add('photo-next');
+    } else if (direction < 0) {
+      fullPhoto.classList.add('photo-prev');
+    }
+
+    requestAnimationFrame(() => {
+      fullPhoto.classList.remove('photo-next', 'photo-prev');
+    });
+
+    updatePhotoCounter();
+
+    preloadPhoto(currentPhotoIndex + 1);
+    preloadPhoto(currentPhotoIndex - 1);
+
+    setTimeout(() => {
+      isChangingPhoto = false;
+    }, 250);
+
+  }, 120);
+}
+
+// Buka foto
+function openPhoto(index) {
+  if (!lightbox || !fullPhoto || !galleryImages.length) return;
+
+  currentPhotoIndex = index;
+
+  const selectedImage = galleryImages[index];
+
+  fullPhoto.src = selectedImage.currentSrc || selectedImage.src;
+  fullPhoto.alt = selectedImage.alt || 'Foto galeri';
+
+  fullPhoto.classList.remove(
+    'photo-changing',
+    'photo-next',
+    'photo-prev'
+  );
 
   lightbox.hidden = false;
 
-  // Prevent invitation page from scrolling
-  document.body.style.overflow = 'hidden';
+  updatePhotoCounter();
 
-  const content = el('content');
-  if (content) {
-    content.style.overflow = 'hidden';
-  }
+  preloadPhoto(index + 1);
+  preloadPhoto(index - 1);
 }
 
+// Tutup foto
 function closeFullscreenPhoto() {
   if (!lightbox) return;
 
   lightbox.hidden = true;
+  isChangingPhoto = false;
 
-  // Restore invitation scrolling
-  document.body.style.overflow = '';
-
-  const content = el('content');
-  if (content) {
-    content.style.overflow = '';
+  if (fullPhoto) {
+    fullPhoto.src = '';
   }
-
-  fullPhoto.src = '';
 }
 
-// Open photo when tapped
-document.querySelectorAll('.gallery button').forEach(button => {
+// Klik thumbnail galeri
+document.querySelectorAll('.gallery button').forEach((button, index) => {
   button.addEventListener('click', event => {
     event.preventDefault();
-
-    const image = button.querySelector('img');
-    openPhoto(image);
+    openPhoto(index);
   });
 });
 
-// Close using X button
-if (closePhoto) {
-  closePhoto.addEventListener('click', event => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    closeFullscreenPhoto();
-  });
-}
-
-// Close when tapping the black background
+// Swipe kiri dan kanan
 if (lightbox) {
+
+  lightbox.addEventListener('pointerdown', event => {
+    if (event.target === closePhoto) return;
+
+    swipeStartX = event.clientX;
+    swipeStartY = event.clientY;
+    isSwiping = true;
+  });
+
+  lightbox.addEventListener('pointerup', event => {
+    if (!isSwiping) return;
+
+    isSwiping = false;
+
+    const deltaX = event.clientX - swipeStartX;
+    const deltaY = event.clientY - swipeStartY;
+
+    // Abaikan gerakan vertikal atau swipe terlalu pendek
+    if (Math.abs(deltaX) < 50) return;
+    if (Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+
+    if (deltaX < 0) {
+      // Swipe kiri: foto berikutnya
+      showPhoto(currentPhotoIndex + 1, 1);
+    } else {
+      // Swipe kanan: foto sebelumnya
+      showPhoto(currentPhotoIndex - 1, -1);
+    }
+  });
+
+  lightbox.addEventListener('pointercancel', () => {
+    isSwiping = false;
+  });
+
+  // Tap area hitam untuk menutup
   lightbox.addEventListener('click', event => {
     if (event.target === lightbox) {
       closeFullscreenPhoto();
@@ -658,13 +775,21 @@ if (lightbox) {
   });
 }
 
-// Close using Escape or Android keyboard back equivalent
+// Tombol X
+if (closePhoto) {
+  closePhoto.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    closeFullscreenPhoto();
+  });
+}
+
+// Tombol Escape untuk keyboard
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && lightbox && !lightbox.hidden) {
     closeFullscreenPhoto();
   }
 });
-
 
 
 
