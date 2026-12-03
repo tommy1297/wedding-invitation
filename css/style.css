@@ -6117,6 +6117,53 @@ form button:disabled {
   }
 }
 
+/* =================================
+   GALLERY - JAVASCRIPT MARQUEE FIX
+================================= */
+
+#gallery .gallery {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+#gallery .gallery-row {
+  display: block !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+  scrollbar-width: none !important;
+}
+
+#gallery .gallery-row::-webkit-scrollbar {
+  display: none !important;
+}
+
+#gallery .gallery-track {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  gap: 10px !important;
+
+  /* Matikan animasi CSS lama */
+  animation: none !important;
+  transform: none !important;
+}
+
+#gallery .gallery-track button {
+  flex: 0 0 auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #gallery .gallery-track {
+    animation: none !important;
+  }
+}
+
 
 
 
