@@ -871,80 +871,125 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 <script>
-/* =========================================
-   MOMENTS IN TIME - AUTO MARQUEE
-========================================= */
 (function () {
-  function initGalleryMarquee() {
+  function initMarquee() {
     const gallery = document.getElementById('gallery');
-    if (!gallery) return;
+    if (!gallery || gallery.dataset.marqueeStarted === '1') return;
 
-    const rows = gallery.querySelectorAll('.gallery-row');
+    const rows = Array.from(
+      gallery.querySelectorAll('.gallery-row')
+    );
 
-    rows.forEach(row => {
+    if (rows.length < 2) return;
+
+    rows.forEach((row, index) => {
       const track = row.querySelector('.gallery-track');
-
-      if (!track || track.dataset.marqueeReady === '1') return;
+      if (!track || track.dataset.cloned === '1') return;
 
       const originals = Array.from(track.children);
 
-      if (!originals.length) return;
-
-      // Gandakan seluruh foto satu kali.
-      originals.forEach((original, index) => {
-        const clone = original.cloneNode(true);
+      originals.forEach((item, i) => {
+        const clone = item.cloneNode(true);
 
         clone.dataset.galleryClone = '1';
         clone.setAttribute('aria-hidden', 'true');
         clone.setAttribute('tabindex', '-1');
 
         const img = clone.querySelector('img');
-
         if (img) {
           img.alt = '';
           img.loading = 'eager';
         }
 
-        // Klik foto duplikat meneruskan klik ke foto asli.
         clone.addEventListener('click', function (event) {
           event.preventDefault();
           event.stopPropagation();
-          originals[index].click();
+          originals[i].click();
         });
 
         track.appendChild(clone);
       });
 
-      track.dataset.marqueeReady = '1';
-      row.classList.add('marquee-ready');
+      track.dataset.cloned = '1';
+      row.dataset.direction = index === 0 ? 'right' : 'left';
     });
 
-    // Pause saat lightbox terbuka.
-    const lightbox = document.getElementById('lightbox');
+    gallery.dataset.marqueeStarted = '1';
 
-    if (lightbox && !lightbox.dataset.pauseReady) {
-      function syncPause() {
-        rows.forEach(row => {
-          row.classList.toggle('is-paused', !lightbox.hidden);
-        });
-      }
+    const speeds = [22, 22];
+    const pausedUntil = [0, 0];
 
-      new MutationObserver(syncPause).observe(lightbox, {
-        attributes: true,
-        attributeFilter: ['hidden']
+    rows.forEach((row, index) => {
+      ['touchstart', 'pointerdown'].forEach(type => {
+        row.addEventListener(type, () => {
+          pausedUntil[index] = Date.now() + 1800;
+        }, { passive: true });
       });
 
-      syncPause();
-      lightbox.dataset.pauseReady = '1';
+      ['touchend', 'pointerup', 'pointercancel'].forEach(type => {
+        row.addEventListener(type, () => {
+          pausedUntil[index] = Date.now() + 1200;
+        }, { passive: true });
+      });
+    });
+
+    const lightbox = document.getElementById('lightbox');
+
+    function animate() {
+      const now = Date.now();
+
+      rows.forEach((row, index) => {
+        const track = row.querySelector('.gallery-track');
+        if (!track || row.clientWidth === 0) return;
+        if (now < pausedUntil[index]) return;
+        if (lightbox && !lightbox.hidden) return;
+
+        const halfWidth = track.scrollWidth / 2;
+        if (halfWidth <= 0) return;
+
+        const max = halfWidth;
+        const step = speeds[index] / 60;
+
+        if (index === 0) {
+          // Baris pertama: foto bergerak ke kanan
+          row.scrollLeft -= step;
+
+          if (row.scrollLeft <= 0) {
+            row.scrollLeft = max;
+          }
+        } else {
+          // Baris kedua: foto bergerak ke kiri
+          row.scrollLeft += step;
+
+          if (row.scrollLeft >= max) {
+            row.scrollLeft = 0;
+          }
+        }
+      });
+
+      requestAnimationFrame(animate);
     }
+
+    // Tunggu galeri terlihat sebelum mulai bergerak.
+    function startWhenVisible() {
+      const firstRow = rows[0];
+
+      if (firstRow && firstRow.clientWidth > 0) {
+        rows[0].scrollLeft =
+          firstRow.querySelector('.gallery-track').scrollWidth / 2;
+        animate();
+      } else {
+        requestAnimationFrame(startWhenVisible);
+      }
+    }
+
+    startWhenVisible();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGalleryMarquee, {
-      once: true
-    });
+    document.addEventListener('DOMContentLoaded', initMarquee);
   } else {
-    initGalleryMarquee();
+    initMarquee();
   }
 })();
 </script>
