@@ -6165,6 +6165,11 @@ form button:disabled {
 }
 
 
+#gallery .gallery-row {
+  direction: ltr !important;
+  scroll-behavior: auto !important;
+}
+
 
 
 
