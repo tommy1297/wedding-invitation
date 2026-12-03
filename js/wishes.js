@@ -287,6 +287,9 @@ async function loadWishes() {
       from += BATCH_SIZE;
     } while (batch.length === BATCH_SIZE);
 
+    const filteredWishes = wishes.filter(w =>
+      String(w.message || '').trim().length > 0
+    );
     box.replaceChildren();
 
     if (wishes.length === 0) {
