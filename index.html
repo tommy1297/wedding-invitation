@@ -868,138 +868,177 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+
 <script>
 (function () {
-  function initMarquee() {
+  function initGalleryMarquee() {
     const gallery = document.getElementById('gallery');
-    if (!gallery || gallery.dataset.marqueeStarted === '1') return;
+    if (!gallery || gallery.dataset.marqueeInitialized === '1') return;
 
-    const rows = Array.from(
-      gallery.querySelectorAll('.gallery-row')
-    );
-
+    const rows = Array.from(gallery.querySelectorAll('.gallery-row'));
     if (rows.length < 2) return;
+
+    const states = [];
 
     rows.forEach((row, index) => {
       const track = row.querySelector('.gallery-track');
-      if (!track || track.dataset.cloned === '1') return;
+      if (!track) return;
 
-      const originals = Array.from(track.children);
+      // Ambil foto asli saja, jangan gandakan foto yang sudah diklon.
+      const originals = Array.from(track.children).filter(
+        item => !item.dataset.galleryClone
+      );
 
-      originals.forEach((item, i) => {
-        const clone = item.cloneNode(true);
+      if (!originals.length) return;
+
+      // Gandakan foto satu kali agar gerakan bisa berulang.
+      originals.forEach((original, photoIndex) => {
+        const clone = original.cloneNode(true);
 
         clone.dataset.galleryClone = '1';
         clone.setAttribute('aria-hidden', 'true');
         clone.setAttribute('tabindex', '-1');
 
-        const img = clone.querySelector('img');
-        if (img) {
-          img.alt = '';
-          img.loading = 'eager';
+        const image = clone.querySelector('img');
+        if (image) {
+          image.alt = '';
+          image.loading = 'eager';
         }
 
+        // Klik foto duplikat tetap membuka foto aslinya.
         clone.addEventListener('click', function (event) {
           event.preventDefault();
           event.stopPropagation();
-          originals[i].click();
+          originals[photoIndex].click();
         });
 
         track.appendChild(clone);
       });
 
-      track.dataset.cloned = '1';
-      row.dataset.direction = index === 0 ? 'right' : 'left';
+      row.style.direction = 'ltr';
+
+      states.push({
+        row: row,
+        track: track,
+        direction: index === 0 ? 'right' : 'left',
+        cycle: 0,
+        pausedUntil: 0
+      });
     });
 
-    gallery.dataset.marqueeStarted = '1';
+    if (states.length < 2) return;
 
-    const speeds = [22, 22];
-    const pausedUntil = [0, 0];
+    gallery.dataset.marqueeInitialized = '1';
 
-    rows.forEach((row, index) => {
-      ['touchstart', 'pointerdown'].forEach(type => {
-        row.addEventListener(type, () => {
-          pausedUntil[index] = Date.now() + 1800;
-        }, { passive: true });
-      });
+    // Jeda sementara ketika galeri disentuh untuk swipe.
+    states.forEach(state => {
+      const pause = () => {
+        state.pausedUntil = performance.now() + 1200;
+      };
 
-      ['touchend', 'pointerup', 'pointercancel'].forEach(type => {
-        row.addEventListener(type, () => {
-          pausedUntil[index] = Date.now() + 1200;
-        }, { passive: true });
-      });
+      state.row.addEventListener('touchstart', pause, { passive: true });
+      state.row.addEventListener('pointerdown', pause, { passive: true });
+
+      state.row.addEventListener('touchend', pause, { passive: true });
+      state.row.addEventListener('touchcancel', pause, { passive: true });
+      state.row.addEventListener('pointerup', pause, { passive: true });
+      state.row.addEventListener('pointercancel', pause, { passive: true });
     });
 
     const lightbox = document.getElementById('lightbox');
+    const speed = 22; // Kecepatan dalam piksel per detik.
+    let lastTime = 0;
+    let started = false;
 
-    function animate() {
-      const now = Date.now();
+    function prepare() {
+      // Tunggu sampai bagian galeri benar-benar terlihat.
+      if (states.some(state => state.row.clientWidth === 0)) {
+        requestAnimationFrame(prepare);
+        return;
+      }
 
-      rows.forEach((row, index) => {
-        const track = row.querySelector('.');
-        if (!track || row.clientWidth === 0) return;
-        if (now < pausedUntil[index]) return;
-        if (lightbox && !lightbox.hidden) return;
+      states.forEach(state => {
+        const firstOriginal = state.track.children[0];
+        const firstClone = state.track.children[
+          state.track.children.length / 2
+        ];
 
-        const halfWidth = track.scrollWidth / 2;
-        if (halfWidth <= 0) return;
+        if (!firstOriginal || !firstClone) return;
 
-        const max = halfWidth;
-        const step = speeds[index] / 60;
+        // Jarak dari foto pertama ke foto duplikat pertama.
+        state.cycle =
+          firstClone.getBoundingClientRect().left -
+          firstOriginal.getBoundingClientRect().left;
 
-        if (index === 0) {
-          // Baris pertama: foto bergerak ke kanan
-          row.scrollLeft -= step;
-
-          if (row.scrollLeft <= 0) {
-            row.scrollLeft = max;
-          }
-        } else {
-          // Baris kedua: foto bergerak ke kiri
-          row.scrollLeft += step;
-
-          if (row.scrollLeft >= max) {
-            row.scrollLeft = 0;
-          }
+        if (!Number.isFinite(state.cycle) || state.cycle <= 0) {
+          state.cycle = state.track.scrollWidth / 2;
         }
       });
+
+      // Baris atas mulai dari tengah, lalu bergerak ke kanan.
+      states[0].row.scrollLeft = states[0].cycle;
+
+      // Baris bawah mulai dari awal, lalu bergerak ke kiri.
+      states[1].row.scrollLeft = 0;
+
+      started = true;
+      requestAnimationFrame(animate);
+    }
+
+    function animate(time) {
+      if (!started) return;
+
+      const delta = lastTime
+        ? Math.min((time - lastTime) / 1000, 0.05)
+        : 0;
+
+      lastTime = time;
+
+      if (!document.hidden && (!lightbox || lightbox.hidden)) {
+        states.forEach(state => {
+          const row = state.row;
+          const cycle = state.cycle;
+
+          if (!cycle || time < state.pausedUntil) return;
+
+          if (state.direction === 'right') {
+            // Baris atas: bergerak ke kanan.
+            if (row.scrollLeft <= 0) {
+              row.scrollLeft = cycle;
+            } else if (row.scrollLeft > cycle) {
+              row.scrollLeft = cycle;
+            } else {
+              row.scrollLeft -= speed * delta;
+            }
+          } else {
+            // Baris bawah: bergerak ke kiri.
+            if (row.scrollLeft >= cycle) {
+              row.scrollLeft = 0;
+            } else {
+              row.scrollLeft += speed * delta;
+            }
+          }
+        });
+      }
 
       requestAnimationFrame(animate);
     }
 
-    // Tunggu galeri terlihat sebelum mulai bergerak.
-    function startWhenVisible() {
-      const firstRow = rows[0];
-
-      if (firstRow && firstRow.clientWidth > 0) {
-        const firstTrack = firstRow.querySelector('.gallery-track');
-        const firstHalf = firstTrack.scrollWidth / 2;
-        
-        // Mulai dari posisi tengah agar baris atas bisa bergerak ke kanan.
-        firstRow.scrollLeft = firstHalf;
-        
-        const secondRow = rows[1];
-        if (secondRow) {
-          secondRow.scrollLeft = 0;
-        }
-        
-        animate();
-      } else {
-        requestAnimationFrame(startWhenVisible);
-      }
-    }
-
-    startWhenVisible();
+    prepare();
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initMarquee);
+    document.addEventListener(
+      'DOMContentLoaded',
+      initGalleryMarquee,
+      { once: true }
+    );
   } else {
-    initMarquee();
+    initGalleryMarquee();
   }
 })();
 </script>
+
 
 </body>
 </html>
