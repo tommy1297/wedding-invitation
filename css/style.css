@@ -5985,67 +5985,81 @@ form button:disabled {
 }
 
 /* =========================================
-   MOMENTS IN TIME - OPPOSITE AUTO MARQUEE
+   MOMENTS IN TIME - AUTO MOVE + MANUAL SWIPE
 ========================================= */
 
-#gallery .gallery-row {
-  overflow: hidden !important;
-  scroll-behavior: auto !important;
-  touch-action: pan-y;
+/* Susun dua baris secara vertikal */
+#gallery .gallery {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 12px !important;
 }
 
+/* Area foto: otomatis bergerak, tetap bisa di-swipe */
+#gallery .gallery-row {
+  display: block !important;
+  width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x pan-y !important;
+
+  scrollbar-width: none !important;
+}
+
+#gallery .gallery-row::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Deretan foto */
 #gallery .gallery-track {
   display: flex !important;
   flex-wrap: nowrap !important;
-  align-items: center !important;
+  align-items: stretch !important;
+
   width: max-content !important;
   min-width: max-content !important;
 
+  gap: 10px !important;
   will-change: transform;
-
-  animation-duration: var(--gallery-duration, 120s) !important;
-  animation-timing-function: linear !important;
-  animation-iteration-count: infinite !important;
-  animation-fill-mode: both !important;
 }
 
-/* Baris pertama bergerak ke kanan */
+/* Animasi baris pertama ke kanan */
 @keyframes galleryMoveRight {
   from {
     transform: translate3d(-50%, 0, 0);
   }
-
   to {
     transform: translate3d(0, 0, 0);
   }
 }
 
-/* Baris kedua bergerak ke kiri */
+/* Animasi baris kedua ke kiri */
 @keyframes galleryMoveLeft {
   from {
     transform: translate3d(0, 0, 0);
   }
-
   to {
     transform: translate3d(-50%, 0, 0);
   }
 }
 
-/* Berhenti sementara saat disentuh, fokus, atau lightbox terbuka */
+/* Berhenti sementara saat disentuh atau lightbox terbuka */
 #gallery .gallery-row.is-paused .gallery-track,
 #gallery .gallery-row:hover .gallery-track,
 #gallery .gallery-row:focus-within .gallery-track {
   animation-play-state: paused !important;
 }
 
-/* Hormati pengaturan perangkat yang mengurangi animasi */
+/* Pengaturan aksesibilitas */
 @media (prefers-reduced-motion: reduce) {
   #gallery .gallery-track {
     animation: none !important;
     transform: none !important;
   }
 }
-
 
 
 
