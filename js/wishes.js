@@ -261,112 +261,104 @@ async function validateInvitation() {
   // 7. LOAD WISHES
   // =====================================
   
+
 async function loadWishes() {
   box.textContent = 'Menghubungi database...';
 
   try {
-    const { data, error } = await db
-  .from("wedding_wishes")
-  .select("guest_name, attendance, guest_count, message, created_at, updated_at")
-  .not("message", "is", null)
-  .neq("message", "")
-  .order("updated_at", { ascending: false });
+    const wishes = [];
+    const BATCH_SIZE = 25;
+    let from = 0;
+    let batch = [];
 
-    if (error) {
-      console.error('Supabase SELECT error:', error);
+    do {
+      const { data, error } = await db
+        .from("wedding_wishes")
+        .select("guest_name, attendance, guest_count, message, created_at, updated_at")
+        .not("message", "is", null)
+        .neq("message", "")
+        .order("updated_at", { ascending: false })
+        .range(from, from + BATCH_SIZE - 1);
 
-      box.textContent =
-        'DATABASE ERROR: ' + error.message +
-        ' (Code: ' + error.code + ')';
+      if (error) throw error;
 
-      return;
-    }
-    
-const wishes = (data || []).filter(w =>
-  String(w.message || "").trim().length > 0
-);
+      batch = data || [];
+      wishes.push(...batch);
+      from += BATCH_SIZE;
+    } while (batch.length === BATCH_SIZE);
+
     box.replaceChildren();
 
     if (wishes.length === 0) {
-      box.textContent =
-        'Belum ada ucapan. Jadilah yang pertama!';
-    
+      box.textContent = 'Belum ada ucapan. Jadilah yang pertama!';
       currentPage = 0;
       updatePagination();
       return;
     }
+
     wishes.forEach(w => {
       const card = document.createElement('article');
       card.className = 'wish';
 
-      // Guest name
       const title = document.createElement('strong');
       title.textContent = w.guest_name || 'Tamu Undangan';
 
-      // Attendance information
       const meta = document.createElement('small');
-      meta.textContent =
-        `${w.attendance} · ${w.guest_count} tamu`;
+      meta.textContent = `${w.attendance} · ${w.guest_count} tamu`;
 
-      // Last updated date
-        const date = document.createElement('span');
-        date.className = 'wish-date';
-        
-        const updateDate = w.updated_at || w.created_at;
-        
-        if (updateDate) {
-          date.textContent =
-            new Date(updateDate).toLocaleString('id-ID', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              timeZone: 'Asia/Jakarta'
-            }) + ' WIB';
-        }
-      // Guest message
+      const date = document.createElement('span');
+      date.className = 'wish-date';
+
+      const updateDate = w.updated_at || w.created_at;
+
+      if (updateDate) {
+        date.textContent =
+          new Date(updateDate).toLocaleString('id-ID', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            timeZone: 'Asia/Jakarta'
+          }) + ' WIB';
+      }
+
       const message = document.createElement('p');
       message.textContent = w.message || '';
 
-      // Header: guest name left, last updated right
-const header = document.createElement('div');
-header.className = 'wish-header';
+      const header = document.createElement('div');
+      header.className = 'wish-header';
+      header.style.display = 'flex';
+      header.style.justifyContent = 'space-between';
+      header.style.alignItems = 'baseline';
+      header.style.gap = '10px';
 
-header.style.display = 'flex';
-header.style.justifyContent = 'space-between';
-header.style.alignItems = 'baseline';
-header.style.gap = '10px';
+      title.style.margin = '0';
+      title.style.flex = '1';
 
-title.style.margin = '0';
-title.style.flex = '1';
+      date.style.color = '#ffffff';
+      date.style.fontStyle = 'italic';
+      date.style.fontSize = '11px';
+      date.style.fontFamily = getComputedStyle(message).fontFamily;
+      date.style.fontWeight = getComputedStyle(message).fontWeight;
+      date.style.textAlign = 'right';
+      date.style.flexShrink = '0';
 
-date.style.color = '#ffffff';
-date.style.fontStyle = 'italic';
-date.style.fontSize = '11px';
-date.style.fontFamily = getComputedStyle(message).fontFamily;
-date.style.fontWeight = getComputedStyle(message).fontWeight;
-date.style.textAlign = 'right';
-date.style.flexShrink = '0';
-
-header.append(title, date);
-
-card.append(header, meta, message);
-box.appendChild(card);
+      header.append(title, date);
+      card.append(header, meta, message);
+      box.appendChild(card);
     });
 
-    // Reset pagination after loading
     currentPage = 0;
     updatePagination();
 
+    console.log('Total ucapan berhasil dimuat:', wishes.length);
+
   } catch (error) {
     console.error('Load error:', error);
-
-    box.textContent =
-      'CONNECTION ERROR: ' + error.message;
+    box.textContent = 'CONNECTION ERROR: ' + error.message;
   }
 }
-
 
   // =====================================
   // 8. SUBMIT RSVP - UPDATE ONLY
