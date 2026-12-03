@@ -939,7 +939,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const now = Date.now();
 
       rows.forEach((row, index) => {
-        const track = row.querySelector('.gallery-track');
+        const track = row.querySelector('.');
         if (!track || row.clientWidth === 0) return;
         if (now < pausedUntil[index]) return;
         if (lightbox && !lightbox.hidden) return;
@@ -975,8 +975,17 @@ document.addEventListener("DOMContentLoaded", function () {
       const firstRow = rows[0];
 
       if (firstRow && firstRow.clientWidth > 0) {
-        rows[0].scrollLeft =
-          firstRow.querySelector('.gallery-track').scrollWidth / 2;
+        const firstTrack = firstRow.querySelector('.gallery-track');
+        const firstHalf = firstTrack.scrollWidth / 2;
+        
+        // Mulai dari posisi tengah agar baris atas bisa bergerak ke kanan.
+        firstRow.scrollLeft = firstHalf;
+        
+        const secondRow = rows[1];
+        if (secondRow) {
+          secondRow.scrollLeft = 0;
+        }
+        
         animate();
       } else {
         requestAnimationFrame(startWhenVisible);
