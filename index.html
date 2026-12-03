@@ -1012,34 +1012,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-      states.forEach(state => {
-        const firstOriginal = state.track.children[0];
-        const firstClone = state.track.children[
-          state.track.children.length / 2
-        ];
-
-        if (!firstOriginal || !firstClone) return;
-
-        // Jarak dari foto pertama ke foto duplikat pertama.
-        state.cycle =
-          firstClone.getBoundingClientRect().left -
-          firstOriginal.getBoundingClientRect().left;
-
-        if (!Number.isFinite(state.cycle) || state.cycle <= 0) {
-          state.cycle = state.track.scrollWidth / 2;
-        }
-      });
-
-      // Baris atas mulai dari tengah, lalu bergerak ke kanan.
-      states[0].row.scrollLeft = states[0].cycle;
-
-      // Baris bawah mulai dari awal, lalu bergerak ke kiri.
-      states[1].row.scrollLeft = 0;
-
-      started = true;
-      requestAnimationFrame(animate);
-    }
-
+      
     function animate(time) {
       if (!started) return;
 
