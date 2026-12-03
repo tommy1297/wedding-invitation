@@ -266,12 +266,11 @@ async function loadWishes() {
 
   try {
     const { data, error } = await db
-      .from("wedding_wishes")
-      .select(
-        "guest_name, attendance, guest_count, message, created_at, updated_at"
-      )
-      .neq("message", "—")
-      .order("updated_at", { ascending: false });
+  .from("wedding_wishes")
+  .select("guest_name, attendance, guest_count, message, created_at, updated_at")
+  .not("message", "is", null)
+  .neq("message", "")
+  .order("updated_at", { ascending: false });
 
     if (error) {
       console.error('Supabase SELECT error:', error);
@@ -282,7 +281,10 @@ async function loadWishes() {
 
       return;
     }
-
+    
+const wishes = (data || []).filter(w =>
+  String(w.message || "").trim().length > 0
+);
     box.replaceChildren();
 
     if (!data || data.length === 0) {
@@ -294,7 +296,7 @@ async function loadWishes() {
       return;
     }
 
-    data.forEach(w => {
+    wishes.forEach(w => {
       const card = document.createElement('article');
       card.className = 'wish';
 
