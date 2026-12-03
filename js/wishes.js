@@ -287,15 +287,14 @@ const wishes = (data || []).filter(w =>
 );
     box.replaceChildren();
 
-    if (!data || data.length === 0) {
+    if (wishes.length === 0) {
       box.textContent =
         'Belum ada ucapan. Jadilah yang pertama!';
-
+    
       currentPage = 0;
       updatePagination();
       return;
     }
-
     wishes.forEach(w => {
       const card = document.createElement('article');
       card.className = 'wish';
