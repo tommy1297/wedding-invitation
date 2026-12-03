@@ -1,4 +1,3 @@
-
 (() => {
   // =====================================
   // 1. DIAGNOSTIC
@@ -79,81 +78,78 @@
   let verifiedGuestName = '';
   let invitationVerified = false;
 
-  // Hide form until invitation is verified
   wishForm.style.display = 'none';
   submitButton.disabled = true;
 
-  
-async function validateInvitation() {
-  const params = new URLSearchParams(window.location.search);
+  async function validateInvitation() {
+    const params = new URLSearchParams(window.location.search);
 
-  invitationCode = params.get('code') || '';
+    invitationCode = params.get('code') || '';
 
-  const guestStatus = document.getElementById('guestStatus');
+    const guestStatus = document.getElementById('guestStatus');
 
-  if (!invitationCode) {
-    guestStatus.textContent = 'Kode undangan tidak ditemukan.';
-    return false;
-  }
+    if (!invitationCode) {
+      guestStatus.textContent = 'Kode undangan tidak ditemukan.';
+      return false;
+    }
 
-  guestStatus.textContent = 'Memverifikasi undangan...';
+    guestStatus.textContent = 'Memverifikasi undangan...';
 
-  try {
-    console.log('Memulai validasi undangan...');
+    try {
+      console.log('Memulai validasi undangan...');
 
-    const { data, error } = await db.functions.invoke(
-      'clever-endpoint',
-      {
-        body: {
-          action: 'validate',
-          code: invitationCode
+      const { data, error } = await db.functions.invoke(
+        'clever-endpoint',
+        {
+          body: {
+            action: 'validate',
+            code: invitationCode
+          }
         }
+      );
+
+      console.log('Validation response:', data);
+      console.log('Validation error:', error);
+
+      if (error) {
+        guestStatus.textContent =
+          'Validasi gagal: ' + error.message;
+        return false;
       }
-    );
 
-    console.log('Validation response:', data);
-    console.log('Validation error:', error);
+      if (!data?.success || !data?.guest_name) {
+        guestStatus.textContent =
+          data?.error || 'Nama tamu tidak ditemukan.';
+        return false;
+      }
 
-    if (error) {
+      verifiedGuestName = data.guest_name;
+      invitationVerified = true;
+
+      nameInput.value = verifiedGuestName;
+      nameInput.readOnly = true;
+
+      document.getElementById('guest').textContent =
+        verifiedGuestName;
+
+      guestStatus.textContent = '';
+
+      wishForm.style.display = '';
+      submitButton.disabled = false;
+
+      console.log('Nama tamu berhasil ditampilkan:', verifiedGuestName);
+
+      return true;
+
+    } catch (error) {
+      console.error('Validation exception:', error);
+
       guestStatus.textContent =
-        'Validasi gagal: ' + error.message;
+        'Kesalahan: ' + error.message;
+
       return false;
     }
-
-    if (!data?.success || !data?.guest_name) {
-      guestStatus.textContent =
-        data?.error || 'Nama tamu tidak ditemukan.';
-      return false;
-    }
-
-    verifiedGuestName = data.guest_name;
-    invitationVerified = true;
-
-    nameInput.value = verifiedGuestName;
-    nameInput.readOnly = true;
-
-    document.getElementById('guest').textContent =
-      verifiedGuestName;
-
-    guestStatus.textContent = '';
-
-    wishForm.style.display = '';
-    submitButton.disabled = false;
-
-    console.log('Nama tamu berhasil ditampilkan:', verifiedGuestName);
-
-    return true;
-
-  } catch (error) {
-    console.error('Validation exception:', error);
-
-    guestStatus.textContent =
-      'Kesalahan: ' + error.message;
-
-    return false;
   }
-}
-
 
   // =====================================
   // 5. PAGINATION SETTINGS
@@ -260,108 +256,115 @@ async function validateInvitation() {
   // =====================================
   // 7. LOAD WISHES
   // =====================================
-  
+  async function loadWishes() {
+    box.textContent = 'Menghubungi database...';
 
-async function loadWishes() {
-  box.textContent = 'Menghubungi database...';
+    try {
+      const wishes = [];
+      const BATCH_SIZE = 25;
+      let from = 0;
+      let batch = [];
 
-  try {
-    const wishes = [];
-    const BATCH_SIZE = 25;
-    let from = 0;
-    let batch = [];
+      // Ambil seluruh data secara bertahap
+      do {
+        const { data, error } = await db
+          .from("wedding_wishes")
+          .select("guest_name, attendance, guest_count, message, created_at, updated_at")
+          .not("message", "is", null)
+          .neq("message", "")
+          .order("updated_at", { ascending: false })
+          .range(from, from + BATCH_SIZE - 1);
 
-    do {
-      const { data, error } = await db
-        .from("wedding_wishes")
-        .select("guest_name, attendance, guest_count, message, created_at, updated_at")
-        .not("message", "is", null)
-        .neq("message", "")
-        .order("updated_at", { ascending: false })
-        .range(from, from + BATCH_SIZE - 1);
+        if (error) throw error;
 
-      if (error) throw error;
+        batch = data || [];
+        wishes.push(...batch);
+        from += BATCH_SIZE;
 
-      batch = data || [];
-      wishes.push(...batch);
-      from += BATCH_SIZE;
-    } while (batch.length === BATCH_SIZE);
+      } while (batch.length === BATCH_SIZE);
 
-    const filteredWishes = wishes.filter(w =>
-      String(w.message || '').trim().length > 0
-    );
-    box.replaceChildren();
+      // Hanya tampilkan ucapan yang benar-benar berisi teks
+      const filteredWishes = wishes.filter(w =>
+        String(w.message || '').trim().length > 0
+      );
 
-    if (filteredWishes.length === 0) {
-      box.textContent = 'Belum ada ucapan. Jadilah yang pertama!';
-      currentPage = 0;
-      updatePagination();
-      return;
-    }
+      box.replaceChildren();
 
-    wishes.forEach(w => {
-      const card = document.createElement('article');
-      card.className = 'wish';
-
-      const title = document.createElement('strong');
-      title.textContent = w.guest_name || 'Tamu Undangan';
-
-      const meta = document.createElement('small');
-      meta.textContent = `${w.attendance} · ${w.guest_count} tamu`;
-
-      const date = document.createElement('span');
-      date.className = 'wish-date';
-
-      const updateDate = w.updated_at || w.created_at;
-
-      if (updateDate) {
-        date.textContent =
-          new Date(updateDate).toLocaleString('id-ID', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            timeZone: 'Asia/Jakarta'
-          }) + ' WIB';
+      // Jika tidak ada ucapan valid
+      if (filteredWishes.length === 0) {
+        box.textContent = 'Belum ada ucapan. Jadilah yang pertama!';
+        currentPage = 0;
+        updatePagination();
+        return;
       }
 
-      const message = document.createElement('p');
-      message.textContent = w.message || '';
+      // Buat kartu hanya dari wishes yang valid
+      filteredWishes.forEach(w => {
+        const card = document.createElement('article');
+        card.className = 'wish';
 
-      const header = document.createElement('div');
-      header.className = 'wish-header';
-      header.style.display = 'flex';
-      header.style.justifyContent = 'space-between';
-      header.style.alignItems = 'baseline';
-      header.style.gap = '10px';
+        const title = document.createElement('strong');
+        title.textContent = w.guest_name || 'Tamu Undangan';
 
-      title.style.margin = '0';
-      title.style.flex = '1';
+        const meta = document.createElement('small');
+        meta.textContent = `${w.attendance} · ${w.guest_count} tamu`;
 
-      date.style.color = '#ffffff';
-      date.style.fontStyle = 'italic';
-      date.style.fontSize = '11px';
-      date.style.fontFamily = getComputedStyle(message).fontFamily;
-      date.style.fontWeight = getComputedStyle(message).fontWeight;
-      date.style.textAlign = 'right';
-      date.style.flexShrink = '0';
+        const date = document.createElement('span');
+        date.className = 'wish-date';
 
-      header.append(title, date);
-      card.append(header, meta, message);
-      box.appendChild(card);
-    });
+        const updateDate = w.updated_at || w.created_at;
 
-    currentPage = 0;
-    updatePagination();
+        if (updateDate) {
+          date.textContent =
+            new Date(updateDate).toLocaleString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'Asia/Jakarta'
+            }) + ' WIB';
+        }
 
-    console.log('Total ucapan berhasil dimuat:', wishes.length);
+        const message = document.createElement('p');
+        message.textContent = String(w.message).trim();
 
-  } catch (error) {
-    console.error('Load error:', error);
-    box.textContent = 'CONNECTION ERROR: ' + error.message;
+        const header = document.createElement('div');
+        header.className = 'wish-header';
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'baseline';
+        header.style.gap = '10px';
+
+        title.style.margin = '0';
+        title.style.flex = '1';
+
+        date.style.color = '#ffffff';
+        date.style.fontStyle = 'italic';
+        date.style.fontSize = '11px';
+        date.style.fontFamily = getComputedStyle(message).fontFamily;
+        date.style.fontWeight = getComputedStyle(message).fontWeight;
+        date.style.textAlign = 'right';
+        date.style.flexShrink = '0';
+
+        header.append(title, date);
+        card.append(header, meta, message);
+        box.appendChild(card);
+      });
+
+      currentPage = 0;
+      updatePagination();
+
+      console.log(
+        'Total wishes valid berhasil dimuat:',
+        filteredWishes.length
+      );
+
+    } catch (error) {
+      console.error('Load error:', error);
+      box.textContent = 'CONNECTION ERROR: ' + error.message;
+    }
   }
-}
 
   // =====================================
   // 8. SUBMIT RSVP - UPDATE ONLY
@@ -448,10 +451,10 @@ async function loadWishes() {
       statusBox.textContent =
         'Thank you! RSVP has been submitted.';
 
-      // Preserve registered guest identity
+      // Pertahankan identitas tamu terdaftar
       nameInput.value = verifiedGuestName;
 
-      // Refresh wishes
+      // Muat ulang wishes
       await loadWishes();
 
     } catch (error) {
