@@ -871,25 +871,18 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 <script>
+<script>
 /* =========================================
    MOMENTS IN TIME - AUTO MARQUEE
-   Row 1: ke kanan
-   Row 2: ke kiri
-   Tetap mendukung swipe manual dan lightbox
 ========================================= */
-
 (function () {
-  function initMovingGallery() {
+  function initGalleryMarquee() {
     const gallery = document.getElementById('gallery');
     if (!gallery) return;
 
-    const rows = Array.from(
-      gallery.querySelectorAll('.gallery-row')
-    );
+    const rows = gallery.querySelectorAll('.gallery-row');
 
-    const pixelsPerSecond = 40;
-
-    rows.forEach((row, rowIndex) => {
+    rows.forEach(row => {
       const track = row.querySelector('.gallery-track');
 
       if (!track || track.dataset.marqueeReady === '1') return;
@@ -898,16 +891,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (!originals.length) return;
 
-      const originalImages = originals
-        .map(button => button.querySelector('img'))
-        .filter(Boolean);
-
-      // Muat foto asli terlebih dahulu.
-      originalImages.forEach(img => {
-        img.loading = 'eager';
-      });
-
-      // Gandakan foto agar animasi dapat berulang.
+      // Gandakan seluruh foto satu kali.
       originals.forEach((original, index) => {
         const clone = original.cloneNode(true);
 
@@ -915,19 +899,17 @@ document.addEventListener("DOMContentLoaded", function () {
         clone.setAttribute('aria-hidden', 'true');
         clone.setAttribute('tabindex', '-1');
 
-        const cloneImage = clone.querySelector('img');
+        const img = clone.querySelector('img');
 
-        if (cloneImage) {
-          cloneImage.alt = '';
-          cloneImage.loading = 'eager';
-          cloneImage.setAttribute('aria-hidden', 'true');
+        if (img) {
+          img.alt = '';
+          img.loading = 'eager';
         }
 
-        // Klik foto duplikat tetap membuka lightbox asli.
+        // Klik foto duplikat meneruskan klik ke foto asli.
         clone.addEventListener('click', function (event) {
           event.preventDefault();
           event.stopPropagation();
-
           originals[index].click();
         });
 
@@ -935,88 +917,35 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       track.dataset.marqueeReady = '1';
-
-      // Tunggu foto asli selesai dimuat.
-      Promise.all(originalImages.map(img => {
-        if (img.complete && img.naturalWidth > 0) {
-          return Promise.resolve();
-        }
-
-        return new Promise(resolve => {
-          img.addEventListener('load', resolve, { once: true });
-          img.addEventListener('error', resolve, { once: true });
-        });
-      })).then(() => {
-        const oneSetWidth = track.scrollWidth / 2;
-
-        if (!oneSetWidth) return;
-
-        const duration = oneSetWidth / pixelsPerSecond;
-
-        track.style.animation =
-          (rowIndex === 0 ? 'galleryMoveRight' : 'galleryMoveLeft') +
-          ' ' + duration + 's linear infinite';
-      });
-
-      // Hentikan animasi ketika pengguna mulai swipe.
-      let resumeTimer;
-
-      row.addEventListener('touchstart', function () {
-        clearTimeout(resumeTimer);
-        row.classList.add('is-paused');
-      }, { passive: true });
-
-      function resumeAfterTouch() {
-        clearTimeout(resumeTimer);
-
-        resumeTimer = setTimeout(() => {
-          const lightbox = document.getElementById('lightbox');
-
-          if (!lightbox || lightbox.hidden) {
-            row.classList.remove('is-paused');
-          }
-        }, 1200);
-      }
-
-      row.addEventListener('touchend', resumeAfterTouch, {
-        passive: true
-      });
-
-      row.addEventListener('touchcancel', resumeAfterTouch, {
-        passive: true
-      });
+      row.classList.add('marquee-ready');
     });
 
-    // Hentikan kedua baris saat lightbox dibuka.
+    // Pause saat lightbox terbuka.
     const lightbox = document.getElementById('lightbox');
 
-    if (lightbox && !lightbox.dataset.galleryPauseReady) {
-      function syncLightboxPause() {
-        const isOpen = !lightbox.hidden;
-
+    if (lightbox && !lightbox.dataset.pauseReady) {
+      function syncPause() {
         rows.forEach(row => {
-          row.classList.toggle('is-paused', isOpen);
+          row.classList.toggle('is-paused', !lightbox.hidden);
         });
       }
 
-      new MutationObserver(syncLightboxPause).observe(lightbox, {
+      new MutationObserver(syncPause).observe(lightbox, {
         attributes: true,
         attributeFilter: ['hidden']
       });
 
-      syncLightboxPause();
-      lightbox.dataset.galleryPauseReady = '1';
+      syncPause();
+      lightbox.dataset.pauseReady = '1';
     }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      initMovingGallery,
-      { once: true }
-    );
+    document.addEventListener('DOMContentLoaded', initGalleryMarquee, {
+      once: true
+    });
   } else {
-    initMovingGallery();
+    initGalleryMarquee();
   }
 })();
 </script>
