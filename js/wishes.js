@@ -292,7 +292,7 @@ async function loadWishes() {
     );
     box.replaceChildren();
 
-    if (wishes.length === 0) {
+    if (filteredWishes.length === 0) {
       box.textContent = 'Belum ada ucapan. Jadilah yang pertama!';
       currentPage = 0;
       updatePagination();
