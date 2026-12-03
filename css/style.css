@@ -6061,6 +6061,62 @@ form button:disabled {
   }
 }
 
+/* =========================================
+   MARQUEE ANIMATION - FINAL OVERRIDE
+========================================= */
+
+/* Baris pertama bergerak ke kanan */
+#gallery .gallery-row:nth-child(1).marquee-ready .gallery-track {
+  animation: galleryMoveRight 100s linear infinite !important;
+}
+
+/* Baris kedua bergerak ke kiri */
+#gallery .gallery-row:nth-child(2).marquee-ready .gallery-track {
+  animation: galleryMoveLeft 100s linear infinite !important;
+}
+
+/* Gerakan ke kanan */
+@keyframes galleryMoveRight {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Gerakan ke kiri */
+@keyframes galleryMoveLeft {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Pause ketika disentuh atau lightbox terbuka */
+#gallery .gallery-row.is-paused .gallery-track {
+  animation-play-state: paused !important;
+}
+
+/* Tetap bisa swipe horizontal */
+#gallery .gallery-row {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  touch-action: pan-x pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Hormati pengaturan reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #gallery .gallery-row .gallery-track {
+    animation: none !important;
+  }
+}
+
 
 
 
