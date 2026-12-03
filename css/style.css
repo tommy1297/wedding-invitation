@@ -5785,6 +5785,30 @@ form button:disabled {
 
 
 
+/* Keep Your Warm Wishes layout stable */
+#wishes {
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-content: flex-start;
+}
+
+/* Consistent wish card spacing */
+#wishes > .wish {
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Keep pagination in a stable position */
+#wishesPrev,
+#wishesNext,
+#wishesPageInfo {
+  flex-shrink: 0;
+}
+
+
+
 
 
 
