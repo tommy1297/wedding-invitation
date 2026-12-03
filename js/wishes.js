@@ -410,10 +410,10 @@ box.appendChild(card);
       attendance === 'Hadir' &&
       (!Number.isInteger(guest_count) ||
        guest_count < 1 ||
-       guest_count > 4)
+       guest_count > 2)
     ) {
       statusBox.textContent =
-        'Jumlah tamu harus 1 sampai 4.';
+        'Jumlah tamu harus 1 sampai 2.';
       return;
     }
 
