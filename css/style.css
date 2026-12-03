@@ -5920,6 +5920,71 @@ form button:disabled {
 
 
 
+/* =====================================
+   GALLERY SWIPE HINT ARROWS
+===================================== */
+
+.lightbox .swipe-hint {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100000;
+
+  color: rgba(255,255,255,.85);
+  font-family: Georgia, serif;
+  font-size: 42px;
+  font-weight: 300;
+
+  text-shadow: 0 2px 12px rgba(0,0,0,.5);
+  pointer-events: none;
+
+  animation: swipeHint 1.5s ease-in-out infinite;
+}
+
+.lightbox .swipe-hint.left {
+  left: 16px;
+}
+
+.lightbox .swipe-hint.right {
+  right: 16px;
+}
+
+@keyframes swipeHint {
+  0%, 100% {
+    opacity: .45;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(5px);
+  }
+}
+
+.lightbox .swipe-hint.left {
+  animation-name: swipeHintLeft;
+}
+
+@keyframes swipeHintLeft {
+  0%, 100% {
+    opacity: .45;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) translateX(-5px);
+  }
+}
+
+/* Sembunyikan petunjuk pada layar kecil jika ruang terlalu sempit */
+@media (max-width: 360px) {
+  .lightbox .swipe-hint {
+    font-size: 32px;
+  }
+}
+
+
 
 
 
