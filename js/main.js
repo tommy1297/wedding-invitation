@@ -587,51 +587,85 @@ if (musicButton && audio) {
 
 }
 
+
 /* =====================================
-   11. PHOTO GALLERY
+   11. FULLSCREEN PHOTO GALLERY
 ===================================== */
 
+const lightbox = el('lightbox');
+const fullPhoto = el('fullPhoto');
+const closePhoto = el('closePhoto');
+
+function openPhoto(image) {
+  if (!image || !lightbox || !fullPhoto) return;
+
+  fullPhoto.src = image.src;
+  fullPhoto.alt = image.alt || 'Foto galeri';
+
+  lightbox.hidden = false;
+
+  // Prevent invitation page from scrolling
+  document.body.style.overflow = 'hidden';
+
+  const content = el('content');
+  if (content) {
+    content.style.overflow = 'hidden';
+  }
+}
+
+function closeFullscreenPhoto() {
+  if (!lightbox) return;
+
+  lightbox.hidden = true;
+
+  // Restore invitation scrolling
+  document.body.style.overflow = '';
+
+  const content = el('content');
+  if (content) {
+    content.style.overflow = '';
+  }
+
+  fullPhoto.src = '';
+}
+
+// Open photo when tapped
 document.querySelectorAll('.gallery button').forEach(button => {
-
   button.addEventListener('click', event => {
-
     event.preventDefault();
 
     const image = button.querySelector('img');
-    const fullPhoto = el('fullPhoto');
-    const lightbox = el('lightbox');
-
-    if (!image || !fullPhoto || !lightbox) return;
-
-    fullPhoto.src = image.src;
-    lightbox.hidden = false;
-
+    openPhoto(image);
   });
-
 });
 
-if (el('closePhoto')) {
-
-  el('closePhoto').addEventListener('click', event => {
-
+// Close using X button
+if (closePhoto) {
+  closePhoto.addEventListener('click', event => {
     event.preventDefault();
+    event.stopPropagation();
 
-    if (el('lightbox')) {
-      el('lightbox').hidden = true;
-    }
-
+    closeFullscreenPhoto();
   });
-
 }
 
-if (el('lightbox')) {
-
-  el('lightbox').addEventListener('click', event => {
-
-    if (event.target.id === 'lightbox') {
-      el('lightbox').hidden = true;
+// Close when tapping the black background
+if (lightbox) {
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) {
+      closeFullscreenPhoto();
     }
-
   });
-
 }
+
+// Close using Escape or Android keyboard back equivalent
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && lightbox && !lightbox.hidden) {
+    closeFullscreenPhoto();
+  }
+});
+
+
+
+
+
