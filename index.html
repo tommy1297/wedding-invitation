@@ -870,5 +870,154 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script>
+/* =========================================
+   MOMENTS IN TIME - SEAMLESS AUTO MARQUEE
+   Baris 1 bergerak ke kanan.
+   Baris 2 bergerak ke kiri.
+========================================= */
+(function () {
+  function initMovingGallery() {
+    const gallery = document.getElementById('gallery');
+    if (!gallery) return;
+
+    const rows = Array.from(
+      gallery.querySelectorAll('.gallery-row')
+    );
+
+    const pixelsPerSecond = 40;
+
+    rows.forEach((row, rowIndex) => {
+      const track = row.querySelector('.gallery-track');
+
+      if (!track || track.dataset.marqueeReady === '1') return;
+
+      const originals = Array.from(track.children);
+      if (!originals.length) return;
+
+      const originalImages = originals
+        .map(button => button.querySelector('img'))
+        .filter(Boolean);
+
+      // Muat foto asli agar ukuran bisa dihitung.
+      originalImages.forEach(img => {
+        img.loading = 'eager';
+      });
+
+      // Gandakan foto untuk membuat gerakan berulang tanpa jeda.
+      originals.forEach((original, index) => {
+        const clone = original.cloneNode(true);
+
+        clone.dataset.galleryClone = '1';
+        clone.setAttribute('aria-hidden', 'true');
+        clone.setAttribute('tabindex', '-1');
+
+        const cloneImage = clone.querySelector('img');
+
+        if (cloneImage) {
+          cloneImage.alt = '';
+          cloneImage.setAttribute('aria-hidden', 'true');
+          cloneImage.loading = 'eager';
+        }
+
+        // Klik foto duplikat tetap membuka lightbox foto aslinya.
+        clone.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+
+          if (originals[index]) {
+            originals[index].click();
+          }
+        });
+
+        track.appendChild(clone);
+      });
+
+      track.dataset.marqueeReady = '1';
+
+      // Tunggu semua foto asli selesai dimuat.
+      Promise.all(originalImages.map(img => {
+        if (img.complete && img.naturalWidth > 0) {
+          return Promise.resolve();
+        }
+
+        return new Promise(resolve => {
+          img.addEventListener('load', resolve, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      })).then(() => {
+        const oneSetWidth = track.scrollWidth / 2;
+        const duration = oneSetWidth / pixelsPerSecond;
+
+        track.style.setProperty(
+          '--gallery-duration',
+          duration + 's'
+        );
+
+        track.style.animationName =
+          rowIndex === 0
+            ? 'galleryMoveRight'
+            : 'galleryMoveLeft';
+      });
+    });
+
+    // Hentikan animasi saat lightbox terbuka.
+    const lightbox = document.getElementById('lightbox');
+
+    if (lightbox && !lightbox.dataset.galleryPauseReady) {
+      const syncPause = function () {
+        const isOpen = !lightbox.hidden;
+
+        rows.forEach(row => {
+          row.classList.toggle('is-paused', isOpen);
+        });
+      };
+
+      new MutationObserver(syncPause).observe(lightbox, {
+        attributes: true,
+        attributeFilter: ['hidden']
+      });
+
+      syncPause();
+      lightbox.dataset.galleryPauseReady = '1';
+    }
+
+    // Hentikan sementara saat area galeri disentuh.
+    rows.forEach(row => {
+      row.addEventListener('touchstart', () => {
+        row.classList.add('is-paused');
+      }, { passive: true });
+
+      function resumeIfLightboxClosed() {
+        const currentLightbox =
+          document.getElementById('lightbox');
+
+        if (!currentLightbox || currentLightbox.hidden) {
+          row.classList.remove('is-paused');
+        }
+      }
+
+      row.addEventListener('touchend', resumeIfLightboxClosed, {
+        passive: true
+      });
+
+      row.addEventListener('touchcancel', resumeIfLightboxClosed, {
+        passive: true
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener(
+      'DOMContentLoaded',
+      initMovingGallery,
+      { once: true }
+    );
+  } else {
+    initMovingGallery();
+  }
+})();
+</script>
+
 </body>
 </html>
