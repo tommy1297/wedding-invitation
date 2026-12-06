@@ -1083,7 +1083,8 @@ document.addEventListener("DOMContentLoaded", function () {
               );
             }
           } else {
-            if (row.scrollLeft >= cycle) {
+            // Safari iPhone: gerakkan baris kedua secara terpisah
+            if (row.scrollLeft >= cycle - 1) {
               row.scrollLeft = 0;
             } else {
               row.scrollLeft = Math.min(
