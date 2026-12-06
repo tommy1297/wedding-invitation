@@ -888,6 +888,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+
 <script>
 (function () {
   function initGalleryMarquee() {
@@ -910,13 +911,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (!originals.length) return;
 
-      originals.forEach((original, photoIndex) => {
-        // Paksa foto asli dimuat, jangan menunggu lazy-load.
-        const originalImage = original.querySelector('img');
-        if (originalImage) {
-          originalImage.loading = 'eager';
-        }
+      // Muat foto asli agar ukuran galeri bisa dihitung.
+      originals.forEach(original => {
+        const img = original.querySelector('img');
+        if (img) img.loading = 'eager';
+      });
 
+      // Gandakan foto untuk membuat marquee berulang.
+      originals.forEach((original, photoIndex) => {
         const clone = original.cloneNode(true);
 
         clone.dataset.galleryClone = '1';
@@ -943,9 +945,13 @@ document.addEventListener("DOMContentLoaded", function () {
       states.push({
         row,
         track,
+        originalCount: originals.length,
         direction: index === 0 ? 'right' : 'left',
         cycle: 0,
-        pausedUntil: 0
+        pausedUntil: 0,
+        touchStartX: 0,
+        touchStartY: 0,
+        horizontalTouch: false
       });
     });
 
@@ -953,18 +959,42 @@ document.addEventListener("DOMContentLoaded", function () {
 
     gallery.dataset.marqueeInitialized = '1';
 
-    // Jeda sebentar ketika pengunjung menyentuh galeri.
+    // Jeda hanya jika pengunjung benar-benar menggeser ke samping.
     states.forEach(state => {
-      const pause = () => {
-        state.pausedUntil = performance.now() + 1200;
-      };
+      const row = state.row;
 
-      state.row.addEventListener('touchstart', pause, { passive: true });
-      state.row.addEventListener('pointerdown', pause, { passive: true });
-      state.row.addEventListener('touchend', pause, { passive: true });
-      state.row.addEventListener('touchcancel', pause, { passive: true });
-      state.row.addEventListener('pointerup', pause, { passive: true });
-      state.row.addEventListener('pointercancel', pause, { passive: true });
+      row.addEventListener('touchstart', function (event) {
+        const touch = event.touches[0];
+        if (!touch) return;
+
+        state.touchStartX = touch.clientX;
+        state.touchStartY = touch.clientY;
+        state.horizontalTouch = false;
+      }, { passive: true });
+
+      row.addEventListener('touchmove', function (event) {
+        const touch = event.touches[0];
+        if (!touch) return;
+
+        const dx = Math.abs(touch.clientX - state.touchStartX);
+        const dy = Math.abs(touch.clientY - state.touchStartY);
+
+        if (dx > 8 && dx > dy) {
+          state.horizontalTouch = true;
+          state.pausedUntil = performance.now() + 1000;
+        }
+      }, { passive: true });
+
+      function resumeMarquee() {
+        if (state.horizontalTouch) {
+          state.pausedUntil = performance.now() + 500;
+        }
+
+        state.horizontalTouch = false;
+      }
+
+      row.addEventListener('touchend', resumeMarquee, { passive: true });
+      row.addEventListener('touchcancel', resumeMarquee, { passive: true });
     });
 
     const lightbox = document.getElementById('lightbox');
@@ -979,7 +1009,6 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
       }
 
-      // Tunggu gambar selesai didekode.
       const images = states.flatMap(state =>
         Array.from(state.track.querySelectorAll('img'))
       );
@@ -995,34 +1024,28 @@ document.addEventListener("DOMContentLoaded", function () {
       ).then(() => {
         if (started) return;
 
-        // Hitung jarak satu putaran.
         states.forEach(state => {
-          const original = state.track.children[0];
-          const clone = state.track.children[
-            state.track.children.length / 2
-          ];
+          const firstOriginal = state.track.children[0];
+          const firstClone = state.track.children[state.originalCount];
 
-          if (!original || !clone) return;
+          if (!firstOriginal || !firstClone) return;
 
-          state.cycle = clone.offsetLeft - original.offsetLeft;
+          // Hitung jarak berdasarkan posisi aktual, lebih stabil di Safari.
+          const originalRect = firstOriginal.getBoundingClientRect();
+          const cloneRect = firstClone.getBoundingClientRect();
 
-          if (state.cycle <= 0) {
-            state.cycle = state.track.scrollWidth / 2;
-          }
+          state.cycle = cloneRect.left - originalRect.left;
         });
 
         if (states.some(state => !state.cycle || state.cycle <= 0)) {
           return;
         }
 
-        // Baris atas mulai dari posisi tengah.
+        // Baris atas mulai dari posisi akhir satu putaran.
         const top = states[0];
         const topMax = top.row.scrollWidth - top.row.clientWidth;
 
-        top.row.scrollLeft = Math.min(
-          Math.max(1, top.cycle - 2),
-          topMax
-        );
+        top.row.scrollLeft = Math.min(top.cycle - 2, topMax);
 
         // Baris bawah mulai dari awal.
         states[1].row.scrollLeft = 0;
@@ -1079,11 +1102,9 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      initGalleryMarquee,
-      { once: true }
-    );
+    document.addEventListener('DOMContentLoaded', initGalleryMarquee, {
+      once: true
+    });
   } else {
     initGalleryMarquee();
   }
