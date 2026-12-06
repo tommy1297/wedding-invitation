@@ -6242,6 +6242,23 @@ form button:disabled {
 }
 
 
+/* IPHONE SAFARI - FIX MARQUEE BARIS KEDUA */
+#gallery .gallery-row:nth-child(2) {
+  overflow-x: scroll !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: auto !important;
+  scroll-behavior: auto !important;
+  direction: ltr !important;
+}
+
+#gallery .gallery-row:nth-child(2) .gallery-track {
+  display: flex !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  transform: none !important;
+  animation: none !important;
+}
+
 
 
 
